@@ -1,0 +1,82 @@
+# Classroom / front at the top / dimensions in mm
+sheet 12000 9000
+wall 0 0 5500 0
+door 5500 0 1000 NE
+wall 6500 0 12000 0
+wall 0 9000 12000 9000
+wall 0 0 0 1500
+window 0 1500 0 6800
+wall 0 6800 0 9000
+wall 12000 0 12000 1500
+window 12000 1500 12000 6800
+wall 12000 6800 12000 9000
+box 4050 8420 7950 8860
+tag 6000 8640 B1 Whiteboard
+box 4750 7270 7250 8070
+tag 6000 7670 T1 Teacher
+tag 2640 645 C1 Aisle-1400mm
+point P1 power 1687 6840
+point P2 power 3103 6840
+link P1 P2 x
+point P3 power 4520 6840
+link P2 P3 x
+point P4 power 7480 6840
+link P3 P4 x
+point P5 power 8897 6840
+link P4 P5 x
+point P6 power 10313 6840
+link P5 P6 x
+seat 1447 1680 2467 2520
+point S01 power 1687 2370
+seat 2863 1680 3883 2520
+point S02 power 3103 2370
+seat 4280 1680 5300 2520
+point S03 power 4520 2370
+seat 6700 1680 7720 2520
+point S04 power 7480 2370
+seat 8117 1680 9137 2520
+point S05 power 8897 2370
+seat 9533 1680 10553 2520
+point S06 power 10313 2370
+seat 1447 3330 2467 4170
+point S07 power 1687 4020
+seat 2863 3330 3883 4170
+point S08 power 3103 4020
+seat 4280 3330 5300 4170
+point S09 power 4520 4020
+seat 6700 3330 7720 4170
+point S10 power 7480 4020
+seat 8117 3330 9137 4170
+point S11 power 8897 4020
+seat 9533 3330 10553 4170
+point S12 power 10313 4020
+seat 1447 5280 2467 6120
+point S13 power 1687 5970
+seat 2863 5280 3883 6120
+point S14 power 3103 5970
+seat 4280 5280 5300 6120
+point S15 power 4520 5970
+seat 6700 5280 7720 6120
+point S16 power 7480 5970
+seat 8117 5280 9137 6120
+point S17 power 8897 5970
+seat 9533 5280 10553 6120
+point S18 power 10313 5970
+link S07 S01 y
+link S08 S02 y
+link S09 S03 y
+link S10 S04 y
+link S11 S05 y
+link S12 S06 y
+link S13 S07 y
+link S14 S08 y
+link S15 S09 y
+link S16 S10 y
+link S17 S11 y
+link S18 S12 y
+link P1 S13 y
+link P2 S14 y
+link P3 S15 y
+link P4 S16 y
+link P5 S17 y
+link P6 S18 y

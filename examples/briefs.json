@@ -1,0 +1,14 @@
+{
+  "office": {
+    "en": "Draw a 14 × 9 m office for 16 people with a meeting room and a pantry. Give each desk a power point. Send me a PDF and editable files.",
+    "zh": "幫我完成一間 14 × 9 公尺的辦公室，容納 16 人，要有會議室和茶水間，每桌一個電源點，給我 PDF 和可編輯檔案。"
+  },
+  "classroom": {
+    "en": "Design a 12 × 9 m classroom for 18 students in 3 rows with a 1.4 m centre aisle. Include a whiteboard at the front, a teacher's table and an outlet at each desk.",
+    "zh": "幫我畫一間 12 × 9 公尺的教室，18 位學生分成 3 排，中間留 1.4 公尺的走道，前面放白板和講桌，每張課桌都有插座。"
+  },
+  "revision": {
+    "en": "Move the back row of desks and their outlets forward 30 cm. Keep everything else unchanged. Give me the revised files and a change summary.",
+    "zh": "把最後一排的課桌和插座一起往前移 30 公分，其他不動，給我新版和差異摘要。"
+  }
+}

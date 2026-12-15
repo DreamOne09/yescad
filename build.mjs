@@ -9,13 +9,14 @@ const wasm = read('target/wasm32-unknown-unknown/release/nudgecad.wasm');
 save('dist/nudgecad.wasm',wasm);
 const source = file => read(file,'utf8').replaceAll('\r\n','\n');
 const demo = JSON.stringify(source('examples/office.plan')).replaceAll('<','\\u003c');
-const inline = file => source(file).replace(/^export function /gm,'function ');
+const inline = file => source(file).replace(/^import .*;\n/gm,'').replace(/^export function /gm,'function ');
 const core = [
-  inline('bridge.js'),inline('tools.js'),inline('pdf.js'),inline('delivery.js'),
+  inline('bridge.js'),inline('tools.js'),inline('pdf.js'),inline('briefs.js'),inline('layout.js'),inline('delivery.js'),
   "const draft = makeEngine(Uint8Array.from(atob('"+wasm.toString('base64')+"'),c=>c.charCodeAt(0)));",
   'const {movePoint,schedule,inspectDxf,batch} = makeTools(draft);',
-  'const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF);',
+  'const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch);',
   'const sample = '+demo+';',
+  'const exampleBriefs = '+source('examples/briefs.json').trim().replaceAll('<','\\u003c')+';',
   source('app.js'),source('review.js')
 ].join('\n');
 save('docs/index.html',source('web.html')

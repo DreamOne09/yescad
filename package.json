@@ -1,8 +1,8 @@
 {
   "name": "nudgecad",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true, "license": "MIT",
-  "description": "Move a point. See what changes. Local 2D CAD for people and AI agents.",
+  "description": "From a brief to editable drawings. Local 2D CAD for people and AI agents.",
   "type": "module",
   "bin": { "nudgecad": "./cli.mjs" },
   "engines": { "node": ">=20" },

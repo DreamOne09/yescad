@@ -32,7 +32,13 @@ Use unique, case-sensitive IDs of 1–12 ASCII letters, digits, underscores or h
 
 `complete_project` writes an A3 PDF, the plan, DXF, SVG, two schedules, JSON and a notes file. The PDF uses the ASCII space labels in the DXF. The SVG retains Unicode names. The office template supports 1–40 workstations, widths of 10–24 m and depths of 7–16 m, subject to fitting its grid. Use digits for the seat count and dimensions such as 14 x 9 m. Defaults are 12 workstations and 12 x 8 m. For larger teams it increases the default footprint. This is a fixed layout family. It does not interpret arbitrary design constraints.
 
-The JSON report contains point coordinates, source line numbers, connectivity and per-route lengths in mm. CSV has one row per link. A leading hyphen in an ID is protected with an apostrophe in CSV. Every link is counted separately even where it overlaps another.
+The classroom template accepts 8–24 m by 6.5–16 m, up to 48 seats, 1–8 equal rows and a centre aisle of 800–3000 mm. Each side of every row must have the same number of desks. A tight grid is rejected. Defaults are 12 × 9 m, 18 desks, three rows and 1400 mm. Furniture, door and window locations and route geometry are assumptions.
+
+In MCP, send `brief` and a [design object](examples/agent-designs.json) with whole millimetres. The host agent is responsible for checking the interpretation. If you omit both design and source, only the rule-based interpreter runs. To bypass these templates, send the complete `source`. Another option is to export the accepted `workspaceRevision`.
+
+To move a row in a fresh copy send `original` and a design with kind `revision`, row `back` or `front` and signed `shiftMm` in ±5000 mm. The smallest or largest seat centre Y defines the row. Positive moves toward the top. Each desk must contain a single connected power point. The tool checks the swept seat bounds against other furniture, wall and window segments, door boxes and stationary points. This covers only the simple shapes in the plan. Routes, chair clearance and label collisions still need review. The ZIP includes `original.plan`, `changes.txt` and `changes.json`. A workspace export never applies edits to the live plan.
+
+The JSON report contains point coordinates, individual seat bounds, source line numbers, connectivity and per-route lengths in mm. The route CSV has one row per link and the point CSV one per point. A leading hyphen in an ID is protected with an apostrophe in CSV. Every link is counted separately even where it overlaps another.
 
 The DXF uses ASCII R12. Set one unit to one millimetre in the receiving application. Walls are centrelines. Dimension marks consist of lines and text. Non-ASCII space names use their IDs in DXF and full labels in SVG. Separate symbols from path geometry when measuring.
 

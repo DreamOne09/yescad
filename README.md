@@ -1,24 +1,32 @@
 # NudgeCAD
 
-**Give your agent a brief. Get a drawing set.** NudgeCAD creates a PDF, layered DXF and schedules for a floor plan in one local operation. Built with Rust and WebAssembly. [MIT licensed](LICENSE).
+**Ask for a floor plan. Get the files.** NudgeCAD gives AI agents a local 2D drafting engine built with Rust and WebAssembly. It creates an A3 PDF, an editable plan, a layered DXF and schedules in one ZIP. [MIT licensed](LICENSE).
 
 [**Open the playground →**](https://dreamone09.github.io/nudgecad/) · [Download the offline app](https://github.com/DreamOne09/nudgecad/releases/latest/download/NudgeCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
 
-> Finish a concept plan for a 12-person office. Include a meeting room, a pantry and power at every desk. Give me the PDF and editable files for my client.
+> Keep the 18 desks and outlets. Put a storage cabinet on each side of the whiteboard against the front wall. Each one should be 1.8 m wide and 60 cm deep. Give me the PDF and editable files.
 
-[![12 workstations with individual power points, a meeting room, a pantry and route lengths on a single A3 sheet](examples/office-sheet.png)](examples/office-sheet.pdf)
+[![Completed classroom with two cabinets flanking the whiteboard, a teacher table and 18 desks in three rows](examples/Classroom-storage.png)](examples/Classroom-storage.pdf)
 
-[View the A3 PDF](examples/office-sheet.pdf) · [Download the eight-file example](https://github.com/DreamOne09/nudgecad/releases/download/v0.3.0/Office-12.zip)
+[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-storage.zip)
 
-Try **Create drawing set** in the [playground](https://dreamone09.github.io/nudgecad/). The offline template reads a desk count and optional dimensions from an English or Traditional Chinese office brief. It uses a rectangular footprint, one meeting room, one pantry and a power point at every workstation. No model is running on the website. For other room types, special constraints or an existing plan, use a connected agent.
+**Try it without installing anything.** In the [playground](https://dreamone09.github.io/nudgecad/), choose **Classroom**, then **Create drawing set**. Choose **Move a row** and create another set. Compare the two drawings or open `changes.txt`. The second archive also contains your original. The page runs offline rules for the three examples below in English and Traditional Chinese. No model runs on the site.
 
-The **complete_project** tool gives the agent paths to a PDF and ZIP, along with a summary to check. In the archive you get the A3 overview, editable .plan, DXF, SVG, a route CSV, a point CSV, JSON and notes. It checks the DXF path lengths against the Rust report before saving. The example assumes 12 × 8 m. It is a schematic for review, not an approved installation design.
+**With a connected AI agent**, describe the result in your own words. The agent interprets the request and prepares a design or authors the full plan for special requirements, as in the cabinet example above. NudgeCAD renders it, checks the DXF route lengths against the Rust report and returns local paths. The agent checks your brief and hands you the PDF and ZIP. You never need to look up a point ID.
+
+| Ask for | What you can check | Download |
+| --- | --- | --- |
+| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Office-16.zip) |
+| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-18.zip) |
+| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-revision.zip) |
+
+[Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check dimensions and engineering requirements independently.
 
 Try **Review a 3-point example** in the [playground](https://dreamone09.github.io/nudgecad/). Compare the original and proposed drawings, inspect the route deltas, then apply or discard all three changes. The public demo is scripted. A connected AI agent uses the same review flow through a private local session.
 
-## Revising an existing drawing
+## Optional live review
 
-> Move E03 and E04 right by 600 mm. Lower W03 by 300 mm. Leave the drains alone and show me what changes before applying anything.
+The playground also has a review exercise using a different office. Two power points move 600 mm right and a water point moves 300 mm down.
 
 ![Live review showing the proposed positions and all three route deltas](examples/review.png)
 
@@ -52,6 +60,8 @@ node cli.mjs move example E04 1200 0
 node cli.mjs examples/office.plan report
 node cli.mjs inspect examples/revision.dxf
 node cli.mjs deliver "Finish a 12-person office layout with one meeting room and a pantry"
+node cli.mjs deliver "Design a 12 x 9 m classroom for 18 students in 3 rows with a 1.4 m centre aisle"
+node cli.mjs revise examples/Classroom-18.plan "Move the back row of desks and outlets forward 30 cm"
 node cli.mjs deliver "Prepare a client drawing set" examples/office.plan
 ```
 
@@ -80,15 +90,15 @@ Use the local stdio MCP server with a compatible client. Replace the path with y
 }
 ```
 
-After connecting, ask for the finished drawing in your own words. The agent can use the office template or write a custom plan and pass it as `source`. No browser review is required to create new files. For an interactive revision, try
+After connecting, attach your original `.plan` if you want to revise it. Ask for a finished copy, or ask to review changes before they are applied to a live session.
 
-> Use open_workspace and give me the local link. In that workspace, propose moving E03 and E04 right by 600 mm and W03 down by 300 mm. Report all three length deltas. Wait for my review.
+> Show me the office drawing in a private review window. Move the two power points above the meeting table 60 cm to the right. Show me the difference and wait for approval.
 
 Open the returned address on the same machine as the MCP server. Review the proposed drawing, or load your own .plan when no review is pending. Browser edits are visible to the agent. After approving, ask the agent to read the accepted revision and export its DXF or CSV.
 
 | Tool | What it returns |
 | --- | --- |
-| `complete_project` | Pass a brief to generate the office template, add custom `source`, or provide an accepted `workspaceRevision`. Returns local paths to the PDF, ZIP and individual files. |
+| `complete_project` | Send the brief with a typed `design`, custom `source`, or accepted `workspaceRevision`. For a row change include the `original` plan or use the accepted workspace. Returns a summary and local PDF, ZIP and individual file paths. |
 | `open_workspace` | A private local review URL, drawing report and revision. Optionally initialize with a plan. |
 | `read_workspace` | Current accepted report and review status, or the plan, DXF, SVG or CSV. |
 | `propose_edit` | A reviewable batch of 1–64 moves. Supply `revision` and `moves` with id, dx and dy in mm. |
@@ -115,10 +125,11 @@ The local review server starts only on `open_workspace`, listens on 127.0.0.1 an
 rustup target add wasm32-unknown-unknown
 node build.mjs
 node --test test.mjs
+node acceptance.mjs
 ```
 
 The build uses Rust stable and Node.js 20+. It produces `dist/nudgecad.wasm` and a self-contained `docs/index.html`. There are no Cargo or npm dependencies to install. The [checks](https://github.com/DreamOne09/nudgecad/actions/workflows/checks.yml) exercise the bundled and freshly compiled engines.
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/nudgecad/issues) of a change you want to automate.
 
-Community v0.3.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.4.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

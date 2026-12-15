@@ -1,0 +1,46 @@
+{
+  "office": {
+    "en": {
+      "kind": "office",
+      "widthMm": 14000,
+      "depthMm": 9000,
+      "seats": 16
+    },
+    "zh": {
+      "kind": "office",
+      "widthMm": 14000,
+      "depthMm": 9000,
+      "seats": 16
+    }
+  },
+  "classroom": {
+    "en": {
+      "kind": "classroom",
+      "widthMm": 12000,
+      "depthMm": 9000,
+      "seats": 18,
+      "rows": 3,
+      "aisleMm": 1400
+    },
+    "zh": {
+      "kind": "classroom",
+      "widthMm": 12000,
+      "depthMm": 9000,
+      "seats": 18,
+      "rows": 3,
+      "aisleMm": 1400
+    }
+  },
+  "revision": {
+    "en": {
+      "kind": "revision",
+      "row": "back",
+      "shiftMm": 300
+    },
+    "zh": {
+      "kind": "revision",
+      "row": "back",
+      "shiftMm": 300
+    }
+  }
+}

@@ -6,16 +6,32 @@ let live;
 
 const spec = [
   'UTF-8 plan. One statement per line, integer mm from bottom left. Start with sheet width height (1000..100000).',
-  'wall or window x1 y1 x2 y2 (orthogonal), box or desk x1 y1 x2 y2 (lower left to upper right), door x y radius NE|EN, tag x y ID OneWord.',
+  'wall or window x1 y1 x2 y2 (orthogonal), box, seat (individual) or desk (group) x1 y1 x2 y2 (lower left to upper right), door x y radius NE|EN, tag x y ID OneWord.',
   'Declare point ID power|water|drain x y before link ID1 ID2 x|y (first axis). IDs must be unique ASCII letters, digits, underscores or hyphens, max 12.',
   'Omit source for the built-in office. Every call is independent. Reuse returned plans for follow-up edits.'
 ].join(' ');
 const source={type:'string',maxLength:65536,description:spec};
 const offset={type:'integer',minimum:-100000,maximum:100000};
 const schema=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
+const design=schema({
+  kind:{type:'string',enum:['office','classroom','revision']},
+  widthMm:{type:'integer',minimum:8000,maximum:24000},
+  depthMm:{type:'integer',minimum:6500,maximum:16000},
+  seats:{type:'integer',minimum:1,maximum:48},
+  rows:{type:'integer',minimum:1,maximum:8},
+  aisleMm:{type:'integer',minimum:800,maximum:3000},
+  row:{type:'string',enum:['front','back']},
+  shiftMm:{...offset,description:'Positive toward the front (top of drawing), negative toward the back.'}
+},['kind']);
 const tools=[
-  {name:'complete_project',description:'Finish a requested concept drawing and save a complete local client package in one call. Interpret the goal for the user. For a rectangular office with one meeting room and pantry, pass the brief with seat count and optional width x height in metres. For other or more specific briefs, author a matching plan yourself in source. To package an accepted live drawing give workspaceRevision. Returns paths for PDF, ZIP, editable plan, DXF, SVG, CSVs and JSON. State assumptions. No engineering compliance checks or external delivery.',
-    inputSchema:schema({brief:{type:'string',maxLength:3000,description:'Design goal in English or Traditional Chinese. Example: Finish a 12-person office plan with a meeting room and pantry.'},source:{...source,description:'Optional complete custom drawing. '+spec.split('Omit source')[0]},workspaceRevision:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER}},['brief'])},
+  {name:'complete_project',description:'Finish a concept request. Interpret the user brief into design, preserving every constraint. Office has one meeting room and pantry. Classroom has even rows split by a centre aisle, a front whiteboard and teacher table. Both give each desk one outlet. For a row revision pass original plan text plus design kind revision, row and shiftMm. It moves desks with outlets in a new copy. For special layouts author a complete source yourself. Omit design for the limited offline parser. Never ignore unsupported requirements. Returns local PDF, ZIP, DXF and schedule paths. No construction checks or external delivery.',
+    inputSchema:schema({
+      brief:{type:'string',maxLength:3000,description:'Original user request.'},
+      design:{...design,description:'Your interpretation in mm. Supply dimensions as a pair. Use rows and aisleMm only for classrooms, row and shiftMm only for revisions.'},
+      original:{...source,description:'Existing editable plan for a separate revised package. Use only with a revision.'},
+      source:{...source,description:'Custom complete drawing instead of a generated layout. '+spec.split('Omit source')[0]},
+      workspaceRevision:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER}
+    },['brief'])},
   {name:'open_workspace',description:'Start or reopen a private 127.0.0.1 browser review linked to this MCP process. Share the returned URL only with this user. Optional initial source, otherwise the example. Never replaces an existing plan.',
     inputSchema:schema({source:{...source,description:'Optional initial .plan text for a new session only.'}})},
   {name:'read_workspace',description:'Read the active accepted drawing, revision, pending moves and review outcome. Importing a plan in the local browser updates it here. Use report to get point coordinates and revision before proposing.',
@@ -36,6 +52,7 @@ function validate(tool,args) {
   return Object.entries(args).every(([k,v])=>{
     if(!Object.hasOwn(properties,k))return false;
     const p=properties[k];
+    if(p.type==='object')return validate({inputSchema:p},v);
     if(p.type==='array')return Array.isArray(v)&&v.length>=p.minItems&&v.length<=p.maxItems&&v.every(m=>validate({inputSchema:p.items},m));
     if(p.type==='integer') return Number.isInteger(v)&&v>=p.minimum&&v<=p.maximum;
     return typeof v==='string' && !(v.length>p.maxLength) && (!p.pattern||new RegExp(p.pattern).test(v)) && (!p.enum||p.enum.includes(v));
@@ -43,14 +60,15 @@ function validate(tool,args) {
 }
 async function invoke(name,args) {
   if(name==='complete_project'){
-    let plan=args.source;
+    let plan=args.source,original=args.original;
     if(args.workspaceRevision!==undefined){
-      if(plan!==undefined)throw new Error('Choose a supplied plan or a workspace revision');
+      if(plan!==undefined||original!==undefined)throw new Error('Choose a supplied plan or a workspace revision');
       const current=live?.read('plan');
       if(!current||current.revision!==args.workspaceRevision||current.pending)throw new Error('Read the latest accepted workspace before exporting.');
-      plan=current.plan;
+      if(args.design?.kind==='revision')original=current.plan;
+      else plan=current.plan;
     }
-    return completeProject(args.brief,plan);
+    return completeProject(args.brief,plan,{design:args.design,original});
   }
   if(name==='open_workspace'){
     if(live&&args.source!==undefined)throw new Error('Workspace already open. Omit source to reconnect.');
@@ -81,7 +99,7 @@ async function handle(req){
   if(method==='ping')return reply(id,{result:{}});
   if(method==='initialize'){
     initialized=true;
-    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'nudgecad',version:'0.3.0'}}});
+    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'nudgecad',version:'0.4.0'}}});
   }
   if(!initialized)return fail(id,-32002,'Initialize first');
   if(method==='tools/list')return reply(id,{result:{tools}});

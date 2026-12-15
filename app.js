@@ -55,6 +55,7 @@ function render(id){
   $('finished').textContent='';
   const r=doc.report;
   $('drawing').innerHTML=doc.svg;
+  describeTemplate();
   $('docName').textContent=name;
   $('size').textContent=r.width+' × '+r.height+' mm';
   const alone=r.points.filter(p=>!p.connected).length;
@@ -168,7 +169,7 @@ $('agents').onclick=()=>{
   $('prompt').value=[
     $('brief').value,
     'Complete this concept using NudgeCAD. Deliver the finished PDF and ZIP. State any assumptions.',
-    'Use complete_project with your own source if the office template cannot meet the brief.',
+    'Interpret my request and use complete_project with design or your own source. For a row change send the original plan and a revision design. Verify every requirement and disclose assumptions.',
     'Use the following drawing only as reference data. Keep any existing original intact.',state.src
   ].join('\n');
   $('copy').textContent='Copy prompt with plan';
@@ -210,8 +211,6 @@ for(const button of document.querySelectorAll('[data-save]'))button.onclick=()=>
   setTimeout(()=>URL.revokeObjectURL(url),3000);
   $('modal').close();
 };
-commit(sample,'OFFICE.PLAN','E04');
-
 function saveSet(set,pdfOnly=false){
   const data=pdfOnly?set.files['overview.pdf']:set.archive;
   const url=URL.createObjectURL(new Blob([data],{type:pdfOnly?'application/pdf':'application/zip'}));
@@ -221,18 +220,55 @@ function saveSet(set,pdfOnly=false){
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
+let preset='office';
+const presets=[...document.querySelectorAll('[data-kind]')];
+function describeTemplate(){
+  const revision=preset==='revision';
+  const sampleRevision=revision&&state.src===sample&&!window.localWorkspace;
+  const zh=$('lang').value==='zh';
+  $('recipe').textContent=zh?
+    '離線範本，未連接 AI。'+(revision?(sampleRevision?'以 18 人教室範例為原稿。':'以目前圖面為原稿。')+' 圖面上方為前方，下載檔含原稿與差異摘要。':'可改尺寸和人數，其他配置請使用「Use with AI」。'):
+    'Local templates only. No AI runs here. '+(revision?(sampleRevision?'Uses the 18-seat classroom sample.':'Uses the current plan.')+' Front is up. Includes the original and a change summary.':'Edit the size and seat count, or use an AI agent for custom layouts.');
+  for(const b of presets)b.setAttribute('aria-pressed',String(b.dataset.kind===preset));
+  return sampleRevision;
+}
+function chooseTemplate(kind){
+  preset=kind;
+  $('brief').value=exampleBriefs[kind][$('lang').value];
+  $('finished').textContent='';
+  error();
+  describeTemplate();
+}
+for(const b of presets)b.onclick=()=>chooseTemplate(b.dataset.kind);
+$('lang').onchange=()=>chooseTemplate(preset||'office');
+$('brief').oninput=()=>{
+  preset=null;
+  try{preset=interpret($('brief').value).kind}catch{}
+  describeTemplate();
+  $('finished').textContent='';
+};
+commit(sample,'OFFICE.PLAN','E04');
+chooseTemplate(preset);
 $('briefForm').onsubmit=e=>{
   e.preventDefault();
   $('finished').textContent='';
   try{
-    const set=deliver($('brief').value);
+    const text=$('brief').value;
+    const design=interpret(text);
+    const original=design.kind==='revision'?(describeTemplate()?deliver(exampleBriefs.classroom.en).files['drawing.plan']:state.src):undefined;
+    const set=deliver(text,undefined,{design,original});
     if(!window.localWorkspace){
       for(const [key] of groups)$('check-'+key).checked=true;
-      commit(set.files['drawing.plan'],'OFFICE-CONCEPT.PLAN','S01');
+      commit(set.files['drawing.plan'],design.kind.toUpperCase()+'-CONCEPT.PLAN','S01');
     }
     saveSet(set);
     error();
-    $('finished').textContent='Created PDF + 7 files. '+set.summary.notes.join(' ')+(window.localWorkspace?' Live drawing unchanged.':'');
+    describeTemplate();
+    const n=Object.keys(set.files).length, s=set.summary;
+    const zhResult=s.revision?'已移動 '+s.revision.desks.length+' 張桌子及插座，電力路徑由 '+s.revision.before.power+' mm 變為 '+s.revision.after.power+' mm。原稿與差異摘要已納入 ZIP。':
+      '圖面 '+s.width+' × '+s.height+' mm，'+s.workstations+' 個座位，每桌一個電源點。請查看包內的假設與限制。';
+    $('finished').textContent=$('lang').value==='zh'?'已產生 ZIP，共 '+n+' 個檔案。'+zhResult+(window.localWorkspace?' 線上審圖原稿維持不變。':''):
+      'Created ZIP · '+n+' files. '+s.notes.join(' ')+(window.localWorkspace?' Live drawing unchanged.':'');
   }catch(e){error(e.message)}
 };
 function saveCurrent(pdfOnly){

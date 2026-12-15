@@ -4,17 +4,22 @@ import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
 import {completeProject} from './complete.mjs';
 
 const usage = [
-  'NudgeCAD Community 0.3.0',
+  'NudgeCAD Community 0.4.0',
   '  nudgecad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  nudgecad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  nudgecad inspect <file.dxf | ->',
   '  nudgecad deliver "Finish a 12-person office with a meeting room and pantry" [custom.plan]',
+  '  nudgecad revise original.plan "Move the back row of desks and outlets forward 30 cm"',
   '  nudgecad mcp',
   'Read stdin with -. Results go to stdout. Use signed integers in mm.'
 ].join('\n');
 const args=process.argv.slice(2);
 const load=path=>path==='example'?sample:readFileSync(path==='-'?0:path,'utf8');
 function run(){
+  if(args[0]==='revise'){
+    if(args.length!==3)throw new Error(usage);
+    return completeProject(args[2],undefined,{original:load(args[1])});
+  }
   if(args[0]==='deliver'){
     if(args.length<2||args.length>3)throw new Error(usage);
     return completeProject(args[1],args[2]===undefined?undefined:load(args[2]));

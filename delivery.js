@@ -1,21 +1,11 @@
-// Small offline office recipe. General briefs are interpreted by the host
-// agent, which can supply any valid plan to the exact same export pipeline.
-export function officePlan(brief) {
-  if(typeof brief!=='string'||!/(office|workplace|co[- ]?working|辦公|工作室)/i.test(brief))
-    throw new Error('The offline recipe handles offices. For another brief, ask your AI agent to supply a custom drawing.');
-  const text=brief.normalize('NFKC').toLowerCase();
-  const people=text.match(/(\d+)\s*[- ]?(?:people|person|seats?|desks?|workstations?|staff|employees?|人|位|個座位|席|座位|個工位)/);
-  const size=text.match(/(\d+(?:\.\d+)?)\s*(mm|m|公尺|米|毫米)?\s*[x×*乘]\s*(\d+(?:\.\d+)?)\s*(mm|m|公尺|米|毫米)?/);
-  const unsupported=()=>{throw new Error('This office recipe uses one meeting room and a pantry. Use your AI agent for a custom layout or additional constraints.')};
-  if(/(?:without|exclude|\bno\b|不要|不需|不用|無需|不含|排除|不得|不設|不能|坪|平方|sq\s*ft|\d\s*ft\b|feet|restroom|toilet|衛浴|廁所|樓層|floors?\b|meeting rooms|bathroom|[2-9兩二三四五六七八九]\s*間)/.test(text))unsupported();
-  if(!size&&/\d+\s*(m\b|公尺|米|公分|mm\b)/.test(text))unsupported();
-  if(!people&&/[零一二三四五六七八九十百]+[人位席]/.test(text))unsupported();
-  if(size&&/(?:cm|公分|坪|平方|inch)/.test(text))unsupported();
-  const seats=people?Number(people[1]):12;
+import {interpret} from './briefs.js';
+import {resolveDesign,classroomPlan,reviseRow} from './layout.js';
+
+export function officePlan(design) {
+  const seats=design.seats??12;
   if(seats<1||seats>40)throw new Error('The office recipe supports 1 to 40 workstations.');
-  const unit=u=>['mm','毫米'].includes(u)?1:1000;
-  const width=size?Math.round(Number(size[1])*unit(size[2]||size[4])):Math.max(12000,5900+Math.ceil(seats/4)*1400);
-  const height=size?Math.round(Number(size[3])*unit(size[4]||size[2])):seats>12?9000:8000;
+  const width=design.widthMm??Math.max(12000,5900+Math.ceil(seats/4)*1400);
+  const height=design.depthMm??(seats>12?9000:8000);
   if(width<10000||height<7000||width>24000||height>16000)
     throw new Error('Use an office between 10 and 24 m wide and 7 and 16 m deep, or supply a custom plan.');
   const split=width-4100, divider=Math.floor(height/2);
@@ -71,7 +61,7 @@ export function officePlan(brief) {
     const above=i+cols<seats?deskID(i+cols):'E'+String(3+i%cols).padStart(2,'0');
     add('link',above,deskID(i),'y');
   }
-  return {plan:lines.join('\n')+'\n',seats,assumedSize:!size,assumedSeats:!people};
+  return {plan:lines.join('\n')+'\n',seats,assumedSize:!design.widthMm,assumedSeats:!design.seats};
 }
 
 // A stored ZIP with UTF-8 entry names and a reproducible timestamp.
@@ -106,24 +96,39 @@ export function packFiles(files){
   return concat([...body,cd,words([0x06054b50,4],[0,2],[0,2],[count,2],[count,2],[cd.length,4],[offset,4],[0,2])]);
 }
 
-export function makeDelivery(draft,schedule,inspectDxf,drawingPDF){
-  return function deliver(brief,source){
+export function makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch){
+  return function deliver(brief,source,{original,design}={}){
     if(typeof brief!=='string'||!brief.trim()||brief.length>3000)throw new Error('Supply a brief of 1 to 3000 characters.');
-    const template=source===undefined?officePlan(brief):null;
+    if(source!==undefined&&(design||original!==undefined))throw new Error('Choose a custom drawing or a design, not both.');
+    const intent=source===undefined?resolveDesign(design??interpret(brief)):null;
+    if(original!==undefined&&intent?.kind!=='revision')throw new Error('Use a revision request with an original plan.');
+    const template=!intent?null:intent.kind==='revision'?reviseRow(original,intent,draft,batch)
+      :intent.kind==='classroom'?classroomPlan(intent):officePlan(intent);
     const plan=template?template.plan:source;
     const doc=draft(plan);
     const r=doc.report;
+    if(template && (r.seats.length!==template.seats||intent.widthMm&&intent.widthMm!==r.width||intent.depthMm&&intent.depthMm!==r.height))
+      throw new Error('Layout did not meet the required seat count or dimensions.');
+    if(template&&intent.kind!=='revision'){
+      for(const {bounds:[x,y,u,v]} of r.seats){
+        const matches=r.points.filter(p=>p.system==='power'&&p.x>x&&p.x<u&&p.y>y&&p.y<v&&p.connected);
+        if(matches.length!==1)throw new Error('Each desk must contain one connected power point.');
+      }
+      if(r.points.some(p=>!p.connected))throw new Error('Unconnected point in generated plan.');
+    }
     const layers=inspectDxf(doc.dxf).layers;
     for(const [system,name] of [['power','E-POWER'],['water','P-WATER'],['drain','P-DRAIN']]){
       if((layers.find(layer=>layer.layer===name)?.length??0)!==r.length[system])throw new Error('Route length check failed.');
     }
-    const notes=template?[
+    const notes=template?.notes??(template?[
       'Office template. '+template.seats+' workstations'+(template.assumedSeats?' (assumed)':'')+', one power point per desk, one meeting room and one pantry.',
       (template.assumedSize?'Assumed footprint':'Requested footprint')+' of '+r.width/1000+' x '+r.height/1000+' m. Furniture and service locations are illustrative.'
     ]:['Based on the supplied plan. Geometry and placement have not been field verified.',
-      'Only the geometry in this drawing has been measured. Check the source against the brief.'];
-    const summary={mode:template?'office-template':'supplied-plan',notes,width:r.width,height:r.height,
-      workstations:template?.seats??null,unit:'mm',length:r.length,points:r.points.length,
+      'Only the geometry in this drawing has been measured. Check the source against the brief.']);
+    const mode=!intent?'supplied-plan':intent.kind==='revision'?'revision':intent.kind+'-template';
+    const summary={mode,notes,width:r.width,height:r.height,design:intent,
+      workstations:r.seats.length,unit:'mm',length:r.length,points:r.points.length,
+      ...(template?.difference?{revision:template.difference}:{}),
       isolated:r.points.filter(p=>!p.connected).map(p=>p.id)};
     const csv=['id,system,x_mm,y_mm,connected',...r.points.map(p=>[p.id.replace(/^-/,"'-"),p.system,p.x,p.y,p.connected].join(','))].join('\r\n')+'\r\n';
     const files={
@@ -133,6 +138,11 @@ export function makeDelivery(draft,schedule,inspectDxf,drawingPDF){
       'report.json':JSON.stringify({...r,delivery:summary},null,2)+'\n',
       'NOTES.txt':notes.join('\n')+'\n\nOpen drawing.dxf as millimetres. Edit drawing.plan in NudgeCAD.\nThe PDF uses ASCII IDs for non-ASCII spaces. Full labels appear in the SVG.\nFor concept review only. No elevation, clearance, load, slope, allowance or compliance checks. Do not use for construction or procurement.\n'
     };
+    if(template?.difference){
+      files['original.plan']=original;
+      files['changes.json']=JSON.stringify(template.difference,null,2)+'\n';
+      files['changes.txt']=template.details;
+    }
     return {files,archive:packFiles(files),summary};
   };
 }

@@ -3,8 +3,8 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {deliver} from './engine.mjs';
 
-export function completeProject(brief,source){
-  const {files,archive,summary}=deliver(brief,source);
+export function completeProject(brief,source,options){
+  const {files,archive,summary}=deliver(brief,source,options);
   // Each request owns a fresh private directory. The model cannot choose a
   // filename or overwrite a user's documents. Only the host sets the root.
   const root=resolve(process.env.NUDGECAD_OUTPUT_DIR||tmpdir());

@@ -17,7 +17,8 @@ export function drawingPDF(doc,summary){
   rect(38,755,55,55,ink);
   label(51,768,'N',36,true,'0.77 0.98 0.38');
   label(110,792,'NudgeCAD   /   CONCEPT STUDY',11,true,muted);
-  label(109,758,summary.mode==='office-template'?'Office services layout':'Building services layout',30,true);
+  const titles={'office-template':'Office services layout','classroom-template':'Classroom layout',revision:'Revised seating layout'};
+  label(109,758,titles[summary.mode]??'Building services layout',30,true);
   label(893,792,'DRAWING  A-01     /     01 OF 01',12,true);
   label(893,767,'A3   /   NOT TO SCALE   /   UNITS IN MM',11,false,muted);
   stroke(38,734,1153,734,ink,1.6);

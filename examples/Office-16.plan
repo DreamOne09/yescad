@@ -1,0 +1,101 @@
+# Office concept / integer mm / lower left origin
+sheet 14000 9000
+wall 0 0 900 0
+door 900 0 1000 NE
+wall 1900 0 14000 0
+wall 14000 0 14000 9000
+wall 0 9000 0 0
+wall 0 9000 650 9000
+window 650 9000 9250 9000
+wall 9250 9000 9900 9000
+wall 9900 9000 10550 9000
+window 10550 9000 13350 9000
+wall 13350 9000 14000 9000
+wall 9900 0 9900 650
+door 9900 650 950 EN
+wall 9900 1600 9900 5100
+door 9900 5100 950 EN
+wall 9900 6050 9900 9000
+wall 9900 4500 14000 4500
+tag 4490 7700 A01 Studio
+tag 11950 7900 A02 Meeting
+tag 11000 3850 A03 Pantry
+desk 10990 5590 13390 7320
+box 13280 350 13800 4150
+box 13355 720 13725 1460
+box 13355 1660 13725 2400
+seat 1120 1898 2300 2928
+seat 2740 1898 3920 2928
+seat 4360 1898 5540 2928
+seat 5980 1898 7160 2928
+seat 7600 1898 8780 2928
+seat 1120 3323 2300 4353
+seat 2740 3323 3920 4353
+seat 4360 3323 5540 4353
+seat 5980 3323 7160 4353
+seat 7600 3323 8780 4353
+seat 1120 4748 2300 5778
+seat 2740 4748 3920 5778
+seat 4360 4748 5540 5778
+seat 5980 4748 7160 5778
+seat 7600 4748 8780 5778
+seat 1120 6173 2300 7203
+point E01 power 520 1300
+point E02 power 520 8455
+point E03 power 2060 8455
+point E04 power 3680 8455
+point E05 power 5300 8455
+point E06 power 6920 8455
+point E07 power 8540 8455
+point E08 power 10550 8455
+point E09 power 13460 8455
+link E01 E02 y
+link E02 E03 x
+link E03 E04 x
+link E04 E05 x
+link E05 E06 x
+link E06 E07 x
+link E07 E08 x
+link E08 E09 x
+point W01 water 12620 550
+point W02 water 12620 1630
+point W03 water 12620 3900
+link W01 W02 y
+link W02 W03 y
+point D01 drain 11920 550
+point D02 drain 11920 1630
+point D03 drain 11920 3210
+link D01 D02 y
+link D02 D03 y
+point S01 power 2060 2708
+point S02 power 3680 2708
+point S03 power 5300 2708
+point S04 power 6920 2708
+point S05 power 8540 2708
+point S06 power 2060 4133
+point S07 power 3680 4133
+point S08 power 5300 4133
+point S09 power 6920 4133
+point S10 power 8540 4133
+point S11 power 2060 5558
+point S12 power 3680 5558
+point S13 power 5300 5558
+point S14 power 6920 5558
+point S15 power 8540 5558
+point S16 power 2060 6983
+link S06 S01 y
+link S07 S02 y
+link S08 S03 y
+link S09 S04 y
+link S10 S05 y
+link S11 S06 y
+link S12 S07 y
+link S13 S08 y
+link S14 S09 y
+link S15 S10 y
+link S16 S11 y
+link E04 S12 y
+link E05 S13 y
+link E06 S14 y
+link E07 S15 y
+link E03 S16 y

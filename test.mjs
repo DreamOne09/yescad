@@ -201,3 +201,64 @@ test('MCP returns real local files in one tool call',()=>{
   assert.ok(readFileSync(result.files['overview.pdf']).length>1000);
   assert.deepEqual(readFileSync(result.files['NudgeCAD.zip']),Buffer.from(deliver('6-desk office').archive));
 });
+
+const requests=JSON.parse(readFileSync(new URL('examples/briefs.json',import.meta.url)));
+const classroom=()=>deliver(requests.classroom.en).files['drawing.plan'];
+test('classroom dimensions, grid and aisle respond to the actual request',()=>{
+  const en=deliver('Create a 15 x 11 m classroom for 24 students in 4 rows with a 2 m central aisle');
+  const zh=deliver('規劃一間 15 × 11 公尺教室，二十四人分成四排，中間走道寬 200 公分');
+  assert.deepEqual(en.archive,zh.archive);
+  const r=draft(en.files['drawing.plan']).report;
+  assert.deepEqual([r.width,r.height,r.seats.length],[15000,11000,24]);
+  assert.equal(new Set(r.seats.map(s=>s.bounds[1])).size,4);
+  assert.equal(r.seats[3].bounds[0]-r.seats[2].bounds[2],2000);
+  assert.match(deliver('classroom').files['NOTES.txt'],/Assumed footprint.*Defaults used/);
+});
+test('unknown extras, impossible grids and other unsupported requests fail closed',()=>{
+  for(const brief of ['office with 2 meeting rooms','辦公室不含茶水間','office with pantry at the back',
+    '10-person office with 2 outlets per desk','office 1','classroom with 17 seats in 3 rows',
+    '教室每桌兩個插座','classroom with 18 students and plumbing','18-person classroom with a stage',
+    'classroom 8 x 7 m with 48 seats in 2 rows','office 12 x 7 m and 15 x 8 m',
+    'office for -12 people','office for 12.5 people','12人辦公室再加茶水間和機房'])
+    assert.throws(()=>deliver(brief),brief);
+});
+test('revision selects by location and preserves source syntax and all other records',()=>{
+  const original=classroom().replaceAll('S01','Lamp_7').replace('seat ','   seat   ')
+    .replace('2070\n','2070  # keep comment\n').replaceAll('\n','\r\n');
+  const next=deliver(requests.revision.zh,undefined,{original});
+  assert.equal(next.files['original.plan'],original);
+  assert.match(next.files['drawing.plan'],/point Lamp_7 power 1687 2370  # keep comment\r\n/);
+  assert.match(next.files['drawing.plan'],/   seat   1447 1680 2467 2520\r\n/);
+  const back=deliver('Move the back row of desks and outlets backward 300 mm',undefined,{original:next.files['drawing.plan']});
+  assert.equal(back.files['drawing.plan'],original);
+  const front=deliver('把最前排課桌和插座往後移 10 公分',undefined,{original});
+  assert.equal(front.summary.revision.points[0].id,'S13');
+  assert.equal(front.summary.revision.points[0].to[1],5870);
+});
+test('no edits when source, direction or fixtures are missing or movement is blocked',()=>{
+  const original=classroom();
+  for(const brief of ['Move the back row forward 30 cm','Move the desks forward 20 cm',
+    'Move the back row of desks 30 cm','Move the back row of desks forward 2 m',
+    'Move the back row of outlets only forward 30 cm','把最後一排課桌往前移 0 公分'])
+    assert.throws(()=>deliver(brief,undefined,{original}),brief);
+  for(const source of [undefined,sample,original+'point extra power 1700 1900\n',original+'box 1500 2250 2300 2300\n'])
+    assert.throws(()=>deliver(requests.revision.en,undefined,{original:source}));
+});
+test('typed agent designs are scoped and separate from the offline interpreter',()=>{
+  const brief='Please lay out the training suite described earlier.';
+  assert.throws(()=>deliver(brief));
+  const design={kind:'classroom',seats:18,widthMm:12000,depthMm:9000,rows:3,aisleMm:1400};
+  assert.equal(deliver(brief,undefined,{design}).files['drawing.plan'],classroom());
+  for(const invalid of [{...design,seats:5.5},{...design,lab:true},{...design,kind:'office'},
+    {kind:'office',widthMm:12000},{kind:'revision',row:'middle',shiftMm:300}])
+    assert.throws(()=>deliver(brief,undefined,{design:invalid}));
+  assert.throws(()=>deliver(brief,sample,{design}));
+  assert.throws(()=>deliver(brief,undefined,{design,original:sample}));
+});
+test('CLI sends a new revision, a byte-identical original and a change list',()=>{
+  const proc=run(['revise','-',requests.revision.en],classroom());
+  assert.equal(proc.status,0,proc.stderr);
+  const result=JSON.parse(proc.stdout);
+  assert.equal(readFileSync(result.files['original.plan'],'utf8'),classroom());
+  assert.equal(JSON.parse(readFileSync(result.files['changes.json'])).delta.power,-1800);
+});

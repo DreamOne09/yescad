@@ -17,6 +17,7 @@ struct Sheet<'a> {
     ids: BTreeSet<&'a str>,
     links: BTreeSet<(&'a str, &'a str)>,
     routes: Vec<String>,
+    seats: Vec<String>,
     totals: [i64; 3],
 }
 fn number(s: &str) -> Check<i32> {
@@ -79,6 +80,10 @@ impl<'a> Sheet<'a> {
                         return Err("Expected bottom left followed by top right");
                     }
                     if kind == "seat" {
+                        self.seats.push(format!(
+                            r#"{{"line":{line},"bounds":[{},{},{},{}]}}"#,
+                            a.0, a.1, b.0, b.1
+                        ));
                         self.items.seat(a, b);
                     } else {
                         self.items.furniture(a, b, kind == "desk")
@@ -181,6 +186,7 @@ pub fn compile(src: &str) -> Result<Output, String> {
         ids: BTreeSet::new(),
         links: BTreeSet::new(),
         routes: Vec::new(),
+        seats: Vec::new(),
         totals: [0; 3],
     };
     for (i, row) in src.lines().enumerate() {
@@ -224,6 +230,8 @@ pub fn compile(src: &str) -> Result<Output, String> {
     }
     report.push_str("],\"routes\":[");
     report.push_str(&sheet.routes.join(","));
+    report.push_str("],\"seats\":[");
+    report.push_str(&sheet.seats.join(","));
     report.push_str("]}");
     let (svg, dxf) = sheet.items.finish(w, h);
     Ok(Output { report, svg, dxf })

@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Turn an office brief into a floor plan, an A3 PDF, a DXF and route schedules. Local 2D CAD for people and AI agents.">
+<meta name="description" content="Create or revise an office or classroom plan. Download a local ZIP with an A3 PDF, editable drawing, DXF and schedules.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>NudgeCAD · From brief to drawing set</title>
 <style>/*STYLES*/</style>
@@ -19,18 +19,24 @@
 <main>
   <div class="line mainbar">
     <div><p class="kicker">2D WORKSPACE &nbsp; / &nbsp; <span id="docName">OFFICE.PLAN</span></p>
-    <h1>Describe the office. <span>Get the drawings.</span></h1></div>
+    <h1>Describe the space. <span>Get the drawings.</span></h1></div>
     <div class="actions">
       <button id="open">Open file</button><input hidden type="file" id="file" accept=".plan,.txt,.dxf">
       <button id="edit">Edit source</button><button id="export" class="dark">Export ↓</button>
     </div>
     <form id="briefForm">
-      <label class="kicker" for="brief">OFFLINE OFFICE TEMPLATE</label>
+      <div class="recipes">
+        <label class="kicker" for="brief">OFFLINE TEMPLATES</label>
+        <button type="button" data-kind="office">Office</button>
+        <button type="button" data-kind="classroom">Classroom</button>
+        <button type="button" data-kind="revision">Move a row</button>
+        <select id="lang" aria-label="Example language"><option value="en">English</option><option value="zh">繁體中文</option></select>
+      </div>
       <div class="briefRow">
-        <textarea id="brief" maxlength="3000" rows="2" aria-describedby="recipe">Design a 12-person office with one meeting room and a pantry. Include a power point at each desk and package the drawings for my client.</textarea>
+        <textarea id="brief" maxlength="3000" rows="2" aria-describedby="recipe"></textarea>
         <button class="dark" id="deliver" type="submit">Create drawing set ↓</button>
       </div>
-      <p id="recipe">English or 繁體中文 · Reads desk count and dimensions (e.g. 14 × 9 m). Fixed room types. For other requirements, use an AI agent.</p>
+      <p id="recipe"></p>
       <output id="finished" aria-live="polite"></output>
     </form>
   </div>
@@ -97,7 +103,7 @@
     </div>
   </div>
   <div id="ai" hidden>
-    <p>Ask your agent to finish the drawing set and return the PDF and ZIP. It can use complete_project with a custom design. For the local office template, try Node.js 20+ in a terminal.</p>
+    <p>Ask your connected agent to finish the drawings and return the PDF and ZIP. It can interpret your brief, prepare a custom plan or make a revised copy. This site runs local templates only. To try them in a terminal, use Node.js 20+.</p>
     <pre>git clone https://github.com/DreamOne09/nudgecad.git
 cd nudgecad
 node cli.mjs deliver "Prepare drawings for a 12-person office"</pre>
@@ -106,7 +112,7 @@ node cli.mjs deliver "Prepare drawings for a 12-person office"</pre>
   "command":"node",
   "args":["/absolute/path/to/nudgecad/mcp.mjs"]
 }}}</pre>
-    <p>Replace the path with your local copy. Ask your agent to use open_workspace, give you the private local link, then use propose_edit to move E03 and E04 right by 600 mm. Review and accept or discard the changes there. The link works while your agent keeps the server running.</p>
+    <p>Replace the path with your local copy. Then tell your agent what to deliver. For example, “Add a storage cabinet on each side of the whiteboard. Make each one 1.8 m wide and 60 cm deep. Keep all 18 seats and return the PDF and editable drawings.”</p>
     <p>For a custom layout, send your connected agent the brief below. It includes the drawing as reference. Only share plans you have permission to send.</p>
     <textarea id="prompt" readonly aria-label="AI prompt for current plan"></textarea>
     <button id="copy">Copy prompt with plan</button>
