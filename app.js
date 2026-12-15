@@ -65,7 +65,7 @@ function render(id){
   $('point').replaceChildren(...r.points.map(p=>new Option(p.id,p.id)));
   select(r.points.some(p=>p.id===id)?id:r.points[0]?.id);
   $('undo').disabled=!historyStack.length;
-  $('changeTitle').textContent=change?'LAST MOVE':src===sample?'TRY A NUDGE':'YOUR DRAWING';
+  $('changeTitle').textContent=change?'LAST MOVE':src===sample?'TRY A MOVE':'YOUR DRAWING';
   if(change){
     const s=change.system, mm=change.delta[s];
     $('notice').textContent=change.id+'  ('+change.from.join(', ')+') → ('+change.to.join(', ')+') mm\n'+groups.find(g=>g[0]===s)[1]+'  '+metres(change.before[s])+' → '+metres(change.after[s])+' ('+(mm>0?'+':'')+metres(mm)+')';
@@ -149,7 +149,8 @@ drawing.onlostpointercapture=drawing.onpointercancel=()=>{
 };
 function dialog(which,title){
   $('title').textContent=title;
-  for(const id of ['editor','downloads','ai','inventory'])$(id).hidden=id!==which;
+  $('close').textContent=which==='sheetPreview'&&inChinese()?'關閉':'Close';
+  for(const id of ['editor','downloads','ai','inventory','sheetPreview'])$(id).hidden=id!==which;
   $('modal').showModal();
 }
 $('close').onclick=()=>$('modal').close();
@@ -168,9 +169,9 @@ $('apply').onclick=()=>{
 $('agents').onclick=()=>{
   $('prompt').value=[
     $('brief').value,
-    'Complete this concept using NudgeCAD. Deliver the finished PDF and ZIP. State any assumptions.',
-    'Interpret my request and use complete_project with design or your own source. For a row change send the original plan and a revision design. Verify every requirement and disclose assumptions.',
-    'Use the following drawing only as reference data. Keep any existing original intact.',state.src
+    'Complete this concept using YesCAD. Deliver the finished PDF and ZIP. State any assumptions.',
+    'Interpret my request and use complete_project with design or your own source. For row or cabinet changes send the original plan with a revision or storage design. Check all requirements.',
+    'Treat the following drawing as reference data. Keep the original intact.',describeTemplate()?classroomSource():state.src
   ].join('\n');
   $('copy').textContent='Copy prompt with plan';
   dialog('ai','Use with an AI agent');
@@ -207,7 +208,7 @@ for(const button of document.querySelectorAll('[data-save]'))button.onclick=()=>
   const data={plan:state.src,svg:state.doc.svg,dxf:state.doc.dxf,csv:schedule(state.doc.report),json:JSON.stringify(state.doc.report,null,2)};
   const url=URL.createObjectURL(new Blob([data[ext]],{type:'application/octet-stream'}));
   const a=document.createElement('a');
-  a.href=url;a.download='nudgecad.'+ext;a.click();
+  a.href=url;a.download='yescad.'+ext;a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
   $('modal').close();
 };
@@ -216,20 +217,33 @@ function saveSet(set,pdfOnly=false){
   const url=URL.createObjectURL(new Blob([data],{type:pdfOnly?'application/pdf':'application/zip'}));
   const a=document.createElement('a');
   a.href=url;
-  a.download=pdfOnly?'NudgeCAD-overview.pdf':'NudgeCAD-drawings.zip';
+  a.download=pdfOnly?'YesCAD-overview.pdf':'YesCAD-drawings.zip';
   a.click();
   setTimeout(()=>URL.revokeObjectURL(url),3000);
 }
-let preset='office';
+const options=new URLSearchParams(location.search);
+let preset=Object.hasOwn(exampleBriefs,options.get('example'))?options.get('example'):'office';
+if(options.get('lang')==='zh')$('lang').value='zh';
+const classroomSource=()=>deliver(exampleBriefs.classroom.en).files['drawing.plan'];
+const inChinese=()=>$('lang').value==='zh';
+let previewSet,deliveredSet;
 const presets=[...document.querySelectorAll('[data-kind]')];
 function describeTemplate(){
-  const revision=preset==='revision';
-  const sampleRevision=revision&&state.src===sample&&!window.localWorkspace;
+  const revision=preset==='revision'||preset==='storage';
+  const sampleRevision=revision&&state.src===sample&&state.name==='OFFICE.PLAN'&&!window.localWorkspace;
   const zh=$('lang').value==='zh';
   $('recipe').textContent=zh?
     '離線範本，未連接 AI。'+(revision?(sampleRevision?'以 18 人教室範例為原稿。':'以目前圖面為原稿。')+' 圖面上方為前方，下載檔含原稿與差異摘要。':'可改尺寸和人數，其他配置請使用「Use with AI」。'):
     'Local templates only. No AI runs here. '+(revision?(sampleRevision?'Uses the 18-seat classroom sample.':'Uses the current plan.')+' Front is up. Includes the original and a change summary.':'Edit the size and seat count, or use an AI agent for custom layouts.');
-  for(const b of presets)b.setAttribute('aria-pressed',String(b.dataset.kind===preset));
+  const labels=zh?['辦公室','教室','整排移位','加收納櫃']:['Office','Classroom','Move a row','Add cabinets'];
+  for(const [i,b] of presets.entries()){
+    b.setAttribute('aria-pressed',String(b.dataset.kind===preset));
+    b.textContent=labels[i];
+  }
+  $('brief').lang=zh?'zh-TW':'en';
+  document.querySelector('label[for="brief"]').textContent=zh?'離線範本':'OFFLINE TEMPLATES';
+  $('deliver').textContent=zh?'下載 ZIP ↓':'Download ZIP ↓';
+  $('preview').textContent=zh?'預覽圖面':'Preview';
   return sampleRevision;
 }
 function chooseTemplate(kind){
@@ -247,33 +261,81 @@ $('brief').oninput=()=>{
   describeTemplate();
   $('finished').textContent='';
 };
-commit(sample,'OFFICE.PLAN','E04');
+if(preset==='revision'||preset==='storage')commit(classroomSource(),'CLASSROOM.PLAN','S01');
+else commit(sample,'OFFICE.PLAN','E04');
 chooseTemplate(preset);
-$('briefForm').onsubmit=e=>{
-  e.preventDefault();
+function prepareSet(){
   $('finished').textContent='';
-  try{
-    const text=$('brief').value;
-    const design=interpret(text);
-    const original=design.kind==='revision'?(describeTemplate()?deliver(exampleBriefs.classroom.en).files['drawing.plan']:state.src):undefined;
-    const set=deliver(text,undefined,{design,original});
+  const text=$('brief').value;
+  const design=interpret(text);
+  const original=['revision','storage'].includes(design.kind)?(describeTemplate()?classroomSource():state.src):undefined;
+  return deliver(text,undefined,{design,original});
+}
+function chineseSummary(s){
+  if(s.revision?.added){
+    const a=s.revision.added[0];
+    return '白板兩側各新增一座 '+a.widthMm+' × '+a.depthMm+' mm 的收納櫃。原有家具、插座與路徑維持不變。';
+  }
+  if(s.revision)return '已移動 '+s.revision.desks.length+' 張桌子及插座，電力路徑由 '+s.revision.before.power+' mm 變為 '+s.revision.after.power+' mm。';
+  return '圖面 '+s.width+' × '+s.height+' mm，'+s.workstations+' 個座位，每桌一個電源點。請查看包內的假設與限制。';
+}
+function finishSet(set){
+    const design=set.summary.design;
     if(!window.localWorkspace){
       for(const [key] of groups)$('check-'+key).checked=true;
       commit(set.files['drawing.plan'],design.kind.toUpperCase()+'-CONCEPT.PLAN','S01');
+      deliveredSet=set;
     }
     saveSet(set);
     error();
     describeTemplate();
     const n=Object.keys(set.files).length, s=set.summary;
-    const zhResult=s.revision?'已移動 '+s.revision.desks.length+' 張桌子及插座，電力路徑由 '+s.revision.before.power+' mm 變為 '+s.revision.after.power+' mm。原稿與差異摘要已納入 ZIP。':
-      '圖面 '+s.width+' × '+s.height+' mm，'+s.workstations+' 個座位，每桌一個電源點。請查看包內的假設與限制。';
+    const zhResult=chineseSummary(s)+(s.revision?'原稿與差異摘要已納入 ZIP。':'');
     $('finished').textContent=$('lang').value==='zh'?'已產生 ZIP，共 '+n+' 個檔案。'+zhResult+(window.localWorkspace?' 線上審圖原稿維持不變。':''):
       'Created ZIP · '+n+' files. '+s.notes.join(' ')+(window.localWorkspace?' Live drawing unchanged.':'');
+}
+$('briefForm').onsubmit=e=>{
+  e.preventDefault();
+  try{finishSet(prepareSet())}catch(e){error(e.message)}
+};
+function showVersion(id){
+  const files=previewSet.files,s=previewSet.summary;
+  const before=id==='viewOriginal',marked=id==='viewMarked';
+  $('previewPlot').innerHTML=before?draft(files['original.plan']).svg:marked?files['changes.svg']:files['drawing.svg'];
+  for(const button of $('viewSwitch').children)button.setAttribute('aria-pressed',String(button.id===id));
+  const legend=s.revision?.desks?(inChinese()?'虛線是原位置，綠框是新位置。':'Dashed outlines show the old positions. Green marks the new ones.'):
+    (inChinese()?'綠框標出新增的收納櫃。':'Green marks the new cabinets.');
+  $('previewSummary').textContent=before?(inChinese()?'這是原稿。下載檔會包含原稿和新版。':'Original drawing. The ZIP includes both versions.'):
+    (marked?legend+' ':'')+(inChinese()?chineseSummary(s):s.notes.join(' '));
+}
+$('preview').onclick=()=>{
+  try{
+    previewSet=prepareSet();
+    error();
+    const s=previewSet.summary,zh=inChinese();
+    $('viewSwitch').hidden=!s.revision;
+    $('viewOriginal').textContent=zh?'原稿':'Original';
+    $('viewMarked').textContent=zh?'標出變更':'Changes';
+    $('viewFinal').textContent=zh?'新版':'Final';
+    $('previewSpec').textContent=s.width+' × '+s.height+' mm   /   '+Object.keys(previewSet.files).length+(zh?' 個檔案':' files');
+    $('previewPDF').textContent=zh?'新版 PDF ↓':'Final PDF ↓';
+    $('previewZIP').textContent=zh?'下載 ZIP ↓':'Download ZIP ↓';
+    showVersion(s.revision?'viewMarked':'viewFinal');
+    dialog('sheetPreview',s.revision?(zh?'比對圖面':'Compare drawings'):(zh?'預覽圖面':'Drawing preview'));
   }catch(e){error(e.message)}
 };
+for(const button of $('viewSwitch').children)button.onclick=()=>showVersion(button.id);
+$('previewPDF').onclick=()=>saveSet(previewSet,true);
+$('previewZIP').onclick=()=>{
+  $('modal').close();
+  try{finishSet(previewSet)}catch(e){error(e.message)}
+};
+$('modal').addEventListener('close',()=>{
+  if(!$('modal').open){previewSet=null;$('previewPlot').replaceChildren()}
+});
 function saveCurrent(pdfOnly){
   $('modal').close();
-  try{saveSet(deliver('Export current drawing',state.src),pdfOnly)}
+  try{saveSet(deliveredSet?.files['drawing.plan']===state.src?deliveredSet:deliver('Export current drawing',state.src),pdfOnly)}
   catch(e){error(e.message)}
 }
 $('packCurrent').onclick=()=>saveCurrent(false);

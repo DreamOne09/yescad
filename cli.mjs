@@ -4,13 +4,14 @@ import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
 import {completeProject} from './complete.mjs';
 
 const usage = [
-  'NudgeCAD Community 0.4.0',
-  '  nudgecad <file.plan | - | example> [report | plan | svg | dxf | csv]',
-  '  nudgecad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
-  '  nudgecad inspect <file.dxf | ->',
-  '  nudgecad deliver "Finish a 12-person office with a meeting room and pantry" [custom.plan]',
-  '  nudgecad revise original.plan "Move the back row of desks and outlets forward 30 cm"',
-  '  nudgecad mcp',
+  'YesCAD Community 0.5.0',
+  '  yescad <file.plan | - | example> [report | plan | svg | dxf | csv]',
+  '  yescad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
+  '  yescad inspect <file.dxf | ->',
+  '  yescad deliver "Finish a 12-person office with a meeting room and pantry" [custom.plan]',
+  '  yescad revise original.plan "Move the back row of desks and outlets forward 30 cm"',
+  '  yescad revise original.plan "Add a 1.8 x 0.6 m cabinet on each side of the whiteboard"',
+  '  yescad mcp',
   'Read stdin with -. Results go to stdout. Use signed integers in mm.'
 ].join('\n');
 const args=process.argv.slice(2);

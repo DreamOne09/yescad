@@ -1,4 +1,4 @@
-// One A3 vector review sheet from NudgeCAD's own validated R12 stream.
+// One A3 vector review sheet from YesCAD's own validated R12 stream.
 // Input strings are internal English labels or ASCII IDs from the renderer.
 export function drawingPDF(doc,summary){
   const r=doc.report,ops=[];
@@ -15,9 +15,12 @@ export function drawingPDF(doc,summary){
   const number=mm=>Number((mm/1000).toFixed(3));
   rect(0,0,1191,842,white);
   rect(38,755,55,55,ink);
-  label(51,768,'N',36,true,'0.77 0.98 0.38');
-  label(110,792,'NudgeCAD   /   CONCEPT STUDY',11,true,muted);
-  const titles={'office-template':'Office services layout','classroom-template':'Classroom layout',revision:'Revised seating layout'};
+  const accent='0.77 0.98 0.38';
+  stroke(49,791,64,776,accent,5);
+  stroke(64,776,83,799,accent,5);
+  stroke(64,776,64,764,accent,5);
+  label(110,792,'YesCAD   /   CONCEPT STUDY',11,true,muted);
+  const titles={'office-template':'Office services layout','classroom-template':'Classroom layout',revision:'Revised seating layout',storage:'Classroom storage layout'};
   label(109,758,titles[summary.mode]??'Building services layout',30,true);
   label(893,792,'DRAWING  A-01     /     01 OF 01',12,true);
   label(893,767,'A3   /   NOT TO SCALE   /   UNITS IN MM',11,false,muted);

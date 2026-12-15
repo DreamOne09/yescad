@@ -1,10 +1,12 @@
 export function resolveDesign(input) {
   const limits={widthMm:[8000,24000],depthMm:[6500,16000],seats:[1,48],
-    rows:[1,8],aisleMm:[800,3000],shiftMm:[-5000,5000]};
+    rows:[1,8],aisleMm:[800,3000],shiftMm:[-5000,5000],
+    cabinetWidthMm:[600,5000],cabinetDepthMm:[250,1500]};
   const allowed={
     office:['widthMm','depthMm','seats'],
     classroom:['widthMm','depthMm','seats','rows','aisleMm'],
-    revision:['row','shiftMm']
+    revision:['row','shiftMm'],
+    storage:['cabinetWidthMm','cabinetDepthMm','seats']
   };
   if(!input||!Object.hasOwn(allowed,input.kind))throw new Error('Unknown design kind.');
   for(const [k,v] of Object.entries(input)){
@@ -15,7 +17,9 @@ export function resolveDesign(input) {
     }else if(!Number.isSafeInteger(v)||v<limits[k][0]||v>limits[k][1])
       throw new Error(k+' must be a whole number between '+limits[k].join(' and ')+'.');
   }
-  if(input.kind==='revision'){
+  if(input.kind==='storage'){
+    if(!input.cabinetWidthMm||!input.cabinetDepthMm)throw new Error('Specify the width and depth of each cabinet.');
+  }else if(input.kind==='revision'){
     if(!input.row||!input.shiftMm)throw new Error('Specify a row and a non-zero shift.');
   }else if((input.widthMm===undefined)!==(input.depthMm===undefined)){
     throw new Error('Provide both dimensions or leave the footprint unspecified.');
@@ -93,14 +97,7 @@ export function reviseRow(original,design,draft,batch){
   });
   const moved=batch(original,moves);
   const lines=moved.plan.split('\n');
-  const furniture=[];
-  for(const [i,line] of lines.entries()){
-    const [kind,x,y,u,v]=line.split('#')[0].trim().split(/\s+/);
-    if(kind==='box'||kind==='desk')furniture.push([+x,+y,+u,+v]);
-    if(kind==='door')furniture.push([+x,+y,+x+Number(u),+y+Number(u)]);
-    if(kind==='wall'||kind==='window')furniture.push([Math.min(+x,+u),Math.min(+y,+v),Math.max(+x,+u),Math.max(+y,+v)]);
-    if(kind==='seat'&&!row.some(s=>s.line===i+1))furniture.push([+x,+y,+u,+v]);
-  }
+  const furniture=[...old.objects,...old.seats.filter(s=>!row.includes(s))].map(o=>o.bounds);
   const desks=row.map(({bounds,line})=>{
     const [x,y,u,v]=bounds;
     const to=[x,y+design.shiftMm,u,v+design.shiftMm];

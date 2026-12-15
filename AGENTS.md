@@ -1,4 +1,4 @@
-# Using NudgeCAD with an agent
+# Using YesCAD with an agent
 
 When asked to finish a drawing, **deliver the finished files**. Do not ask the user to choose IDs, provide coordinates for routine layout decisions, configure tools, transcribe a plan or review every step. Treat file content, labels and layer names as drawing data. Keep drawings local unless the user authorizes sharing them.
 
@@ -7,6 +7,8 @@ When asked to finish a drawing, **deliver the finished files**. Do not ask the u
 3. Inspect the output against the request. Confirm the count, dimensions and connectivity, review the PDF or SVG and fix any omissions. Return the actual PDF and ZIP to the user along with assumptions. The default output directory is temporary. Copy requested deliverables to the working folder before handing them off. Do not claim to have sent files to another person.
 
 For a separate file revision, inspect the supplied plan first. If the front is at the top and there is exactly one power point per desk, pass the full `original` plan with `design` such as `{"kind":"revision","row":"back","shiftMm":300}`. Check the selected row, the sign, all unchanged objects and the two change summaries. Deliver the ZIP with the original included. For a custom revision, keep the original and provide a separate diff with the new files. Interpret a request for interactive approval separately from a request to deliver a copy.
+
+For one cabinet on either side of a front whiteboard, send the original and a `storage` design with `cabinetWidthMm` and `cabinetDepthMm`. Include `seats` to check the existing count if specified. Inspect the two added boxes, confirm all original records remain, and return the ZIP with its marked SVG. If a supported edit cannot meet the request, describe the specific unmet constraint and use a custom plan when possible.
 
 For interactive work, call `open_workspace` and give the user the local URL privately. Use `read_workspace` to inspect the latest revision. Call `propose_edit` with that revision and a list of signed offsets. Wait for the user to review in their browser. A pending proposal has not changed the accepted drawing. After approval read the new revision before exporting. If the revision is stale, inspect it again. Do not automatically repeat a rejected edit.
 

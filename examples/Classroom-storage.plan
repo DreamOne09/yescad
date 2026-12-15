@@ -10,11 +10,6 @@ wall 0 6800 0 9000
 wall 12000 0 12000 1500
 window 12000 1500 12000 6800
 wall 12000 6800 12000 9000
-# Two 1800 by 600 cabinets, balanced across the front wall
-box 900 8400 2700 9000
-tag 1800 8700 K1 Storage
-box 9300 8400 11100 9000
-tag 10200 8700 K2 Storage
 box 4050 8420 7950 8860
 tag 6000 8640 B1 Whiteboard
 box 4750 7270 7250 8070
@@ -85,3 +80,8 @@ link P3 S15 y
 link P4 S16 y
 link P5 S17 y
 link P6 S18 y
+# Storage / front wall / dimensions in mm
+box 1125 8400 2925 9000
+tag 2025 8700 K1 Storage
+box 9075 8400 10875 9000
+tag 9975 8700 K2 Storage

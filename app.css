@@ -1,5 +1,11 @@
 :root{--ink:#13262f;--muted:#50626c;--edge:#d6dfe1;--lime:#c3fa63;--mono:Consolas,"Courier New",monospace}
 *{box-sizing:border-box}
+html{scrollbar-gutter:stable;font-variant-numeric:tabular-nums}
+h1,h2,h3{text-wrap:balance}
+p,output,li{text-wrap:pretty;line-break:strict}
+button,summary{-webkit-tap-highlight-color:transparent;user-select:none}
+button:enabled:active{transform:scale(.98)}
+@media(prefers-reduced-motion:reduce){button:enabled:active{transform:none}}
 body{color:var(--ink);background:#f1f4f3;margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
 header,.line,nav,.brand,.actions,.compare,.layer,.download button{display:flex;align-items:center;gap:12px}
 header,.line,.download button{justify-content:space-between}
@@ -32,9 +38,19 @@ h2{font-size:17px;letter-spacing:-.03em}
 .recipes button,.recipes select{font-size:13px;padding:5px 10px;min-height:32px}
 .recipes button[aria-pressed=true]{background:var(--lime);border-color:#a8df4a}
 .recipes select{margin-left:auto}
-@media(max-width:700px){.recipes label{flex:1 0 56%}.recipes select{order:1}.recipes button{order:2;flex:auto;padding:5px 6px}#briefForm #brief{height:128px}}
+@media(max-width:700px){
+  .recipes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .recipes label{letter-spacing:.55px;font-size:11px}
+  .recipes select{grid-area:1/2;min-height:40px}
+  .recipes button{padding:5px 6px;min-height:44px;white-space:nowrap}
+}
 .briefRow{display:flex;align-items:stretch;gap:12px;margin:6px 0}
-#brief{flex:1;min-width:0;height:63px;padding:8px 10px;background:#f5f8f7;border:1px solid #aeafb4;font:15px/1.4 Arial,sans-serif;color:var(--ink);border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+#brief{flex:1;min-width:0;height:84px;padding:8px 10px;background:#f5f8f7;border:1px solid #aeafb4;font:16px/1.38 Arial,sans-serif;color:var(--ink);border-radius:3px;white-space:pre-wrap;overflow-wrap:anywhere}
+.makeSet{display:flex;gap:6px;align-items:center}
+.makeSet button{min-height:44px}
+#preview{border-color:var(--ink)}
+@media(max-width:960px){.briefRow .makeSet{flex-direction:column;align-items:stretch}.makeSet button{min-height:40px}#briefForm #brief{height:100px}}
+@media(max-width:700px){.briefRow .makeSet{flex-direction:row}.makeSet button{flex:auto;min-height:44px}#briefForm #brief{height:150px}}
 #recipe,#finished{font-size:13px;color:var(--muted)}
 #finished{font-weight:600;color:#006254}
 @media(max-width:700px){.briefRow{flex-direction:column;gap:6px}#brief{min-height:100px;flex:auto}#briefForm{padding:10px}}
@@ -89,6 +105,25 @@ footer{padding:14px 0 20px;flex-wrap:wrap}
 #error,#syntax{color:#8f2810;background:#fff3e9;padding:10px;font-weight:600}
 #syntax:empty{display:none}
 dialog{color:inherit;width:min(655px,94vw);border:1px solid var(--ink);padding:25px;max-height:95dvh}
+dialog,.scroll,textarea,pre{overscroll-behavior:contain}
+dialog:has(#sheetPreview:not([hidden])){width:min(980px,96vw);padding:18px 22px}
+#viewSwitch,#previewButtons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#viewSwitch{margin:8px 0 10px}
+#viewSwitch button{min-width:92px;min-height:37px}
+#viewSwitch [aria-pressed=true]{background:var(--lime);border-color:#98c652}
+#previewPlot{background:#fbfcfc;border:1px solid var(--edge);padding:6px}
+#previewPlot svg{display:block;width:100%;height:clamp(250px,52dvh,620px)}
+#previewSummary{color:var(--muted);font-size:14px;min-height:42px;margin:10px 0}
+#previewSpec{margin-right:auto}
+@media(max-width:700px){
+  dialog:has(#sheetPreview:not([hidden])){padding:14px 10px}
+  #viewSwitch button,#previewButtons button{min-width:0;padding:8px 6px;flex:auto;min-height:44px}
+  #previewSpec{flex-basis:100%;margin:0 0 6px}
+  #previewPlot{padding:0}
+  #previewPlot svg{height:min(76vw,47dvh)}
+  #previewSummary{min-height:70px}
+  dialog h2{font-size:18px}
+}
 dialog::backdrop{background:#10273188}
 dialog h2{font-size:22px}
 dialog p,dialog textarea{margin:13px 0}

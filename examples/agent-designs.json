@@ -31,6 +31,10 @@
       "aisleMm": 1400
     }
   },
+  "storage": {
+    "en": {"kind":"storage","cabinetWidthMm":1800,"cabinetDepthMm":600,"seats":18},
+    "zh": {"kind":"storage","cabinetWidthMm":1800,"cabinetDepthMm":600,"seats":18}
+  },
   "revision": {
     "en": {
       "kind": "revision",

@@ -6,6 +6,6 @@ import {drawingPDF} from './pdf.js';
 
 const read = file => readFileSync(new URL(file,import.meta.url));
 export const sample = read('examples/office.plan').toString('utf8');
-export const draft = makeEngine(read('dist/nudgecad.wasm'));
+export const draft = makeEngine(read('dist/yescad.wasm'));
 export const {movePoint, schedule, inspectDxf, batch} = makeTools(draft);
 export const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch);

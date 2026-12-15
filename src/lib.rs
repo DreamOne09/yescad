@@ -18,6 +18,8 @@ struct Sheet<'a> {
     links: BTreeSet<(&'a str, &'a str)>,
     routes: Vec<String>,
     seats: Vec<String>,
+    objects: Vec<String>,
+    tags: Vec<String>,
     totals: [i64; 3],
 }
 fn number(s: &str) -> Check<i32> {
@@ -34,6 +36,15 @@ fn position(x: &str, y: &str, (w, h): Pos) -> Check<Pos> {
     Ok(p)
 }
 impl<'a> Sheet<'a> {
+    fn bounds(&mut self, kind: &str, line: usize, (x, y): Pos, (u, v): Pos) {
+        self.objects.push(format!(
+            r#"{{"kind":"{kind}","line":{line},"bounds":[{},{},{},{}]}}"#,
+            x.min(u),
+            y.min(v),
+            x.max(u),
+            y.max(v)
+        ));
+    }
     fn id(&mut self, s: &'a str) -> Check<()> {
         if s.is_empty()
             || s.len() > 12
@@ -68,6 +79,9 @@ impl<'a> Sheet<'a> {
             [kind @ ("wall" | "window" | "box" | "desk" | "seat"), x, y, u, v] => {
                 let a = pos(x, y)?;
                 let b = pos(u, v)?;
+                if kind != "seat" {
+                    self.bounds(kind, line, a, b);
+                }
                 if kind == "wall" || kind == "window" {
                     if (a.0 == b.0) == (a.1 == b.1) {
                         return Err(
@@ -99,6 +113,7 @@ impl<'a> Sheet<'a> {
                 if !matches!(orientation, "NE" | "EN") {
                     return Err("Use NE or EN for door orientation");
                 }
+                self.bounds("door", line, (x, y), (x + r, y + r));
                 self.items.door((x, y), r, orientation == "NE")
             }
             ["tag", x, y, id, label] => {
@@ -111,6 +126,11 @@ impl<'a> Sheet<'a> {
                 {
                     return Err("Use up to 24 letters, digits, hyphens or underscores for a label");
                 }
+                // Both strings use the restricted identifier/label alphabets above.
+                self.tags.push(format!(
+                    r#"{{"id":"{id}","label":"{label}","line":{line},"x":{},"y":{}}}"#,
+                    a.0, a.1
+                ));
                 self.items.tag(a, id, label)
             }
             ["point", id, system, x, y] => {
@@ -187,6 +207,8 @@ pub fn compile(src: &str) -> Result<Output, String> {
         links: BTreeSet::new(),
         routes: Vec::new(),
         seats: Vec::new(),
+        objects: Vec::new(),
+        tags: Vec::new(),
         totals: [0; 3],
     };
     for (i, row) in src.lines().enumerate() {
@@ -232,6 +254,10 @@ pub fn compile(src: &str) -> Result<Output, String> {
     report.push_str(&sheet.routes.join(","));
     report.push_str("],\"seats\":[");
     report.push_str(&sheet.seats.join(","));
+    report.push_str("],\"objects\":[");
+    report.push_str(&sheet.objects.join(","));
+    report.push_str("],\"tags\":[");
+    report.push_str(&sheet.tags.join(","));
     report.push_str("]}");
     let (svg, dxf) = sheet.items.finish(w, h);
     Ok(Output { report, svg, dxf })

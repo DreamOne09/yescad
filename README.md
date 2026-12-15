@@ -1,28 +1,31 @@
-# NudgeCAD
+# YesCAD
 
-**Ask for a floor plan. Get the files.** NudgeCAD gives AI agents a local 2D drafting engine built with Rust and WebAssembly. It creates an A3 PDF, an editable plan, a layered DXF and schedules in one ZIP. [MIT licensed](LICENSE).
+**You ask. AI draws.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. Describe the result you want and get an A3 PDF, an editable plan, layered DXF and schedules. [MIT licensed](LICENSE).
 
-[**Open the playground →**](https://dreamone09.github.io/nudgecad/) · [Download the offline app](https://github.com/DreamOne09/nudgecad/releases/latest/download/NudgeCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
+[**Try a classroom revision →**](https://dreamone09.github.io/yescad/?example=storage) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
 
-> Keep the 18 desks and outlets. Put a storage cabinet on each side of the whiteboard against the front wall. Each one should be 1.8 m wide and 60 cm deep. Give me the PDF and editable files.
+> Add a storage cabinet on each side of the whiteboard. Make each one 1.8 m wide and 60 cm deep. Keep all 18 seats and return the PDF and editable drawings.
 
-[![Completed classroom with two cabinets flanking the whiteboard, a teacher table and 18 desks in three rows](examples/Classroom-storage.png)](examples/Classroom-storage.pdf)
+[![YesCAD comparing two new storage cabinets with the original 18-seat classroom](examples/compare.png)](https://dreamone09.github.io/yescad/?example=storage)
 
-[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-storage.zip)
+[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-storage.zip)
 
-**Try it without installing anything.** In the [playground](https://dreamone09.github.io/nudgecad/), choose **Classroom**, then **Create drawing set**. Choose **Move a row** and create another set. Compare the two drawings or open `changes.txt`. The second archive also contains your original. The page runs offline rules for the three examples below in English and Traditional Chinese. No model runs on the site.
+**Try it in your browser.** [Open the cabinet example](https://dreamone09.github.io/yescad/?example=storage) and choose **Preview**. Switch between **Original**, **Changes** and **Final**. The A3 PDF shows the clean drawing. **Download ZIP** gives you both plans, the marked SVG, change summaries and the other drawing files. Closing the preview leaves your work untouched.
 
-**With a connected AI agent**, describe the result in your own words. The agent interprets the request and prepares a design or authors the full plan for special requirements, as in the cabinet example above. NudgeCAD renders it, checks the DXF route lengths against the Rust report and returns local paths. The agent checks your brief and hands you the PDF and ZIP. You never need to look up a point ID.
+**The playground runs local rules** for these four tasks in English and Traditional Chinese. No model runs on the site. You can edit dimensions and counts or load an existing `.plan`. For the storage task, the example uses a front wall with a labelled whiteboard.
+
+**With a connected AI agent**, describe a custom layout in your own words. The agent interprets the brief and supplies a design or writes a complete plan. YesCAD renders it and checks the DXF lengths against the Rust report. The agent verifies the result and hands you the files. You never need to look up a point ID.
 
 | Ask for | What you can check | Download |
 | --- | --- | --- |
-| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Office-16.zip) |
-| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-18.zip) |
-| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/nudgecad/releases/download/v0.4.0/Classroom-revision.zip) |
+| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Office-16.zip) |
+| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-18.zip) |
+| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-revision.zip) |
+| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-storage.zip) |
 
-[Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check dimensions and engineering requirements independently.
+[Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check site dimensions and engineering requirements independently.
 
-Try **Review a 3-point example** in the [playground](https://dreamone09.github.io/nudgecad/). Compare the original and proposed drawings, inspect the route deltas, then apply or discard all three changes. The public demo is scripted. A connected AI agent uses the same review flow through a private local session.
+Try **Review a 3-point example** in the [playground](https://dreamone09.github.io/yescad/). Compare the original and proposed drawings, inspect the route deltas, then apply or discard all three changes. The public demo is scripted. A connected AI agent uses the same review flow through a private local session.
 
 ## Optional live review
 
@@ -54,14 +57,15 @@ Compare the [original plan](examples/office.plan), [original DXF](examples/offic
 Open [the single HTML file](docs/index.html) from a downloaded copy, or use Node.js 20+ for the CLI. The repository includes the compiled WebAssembly module.
 
 ```sh
-git clone https://github.com/DreamOne09/nudgecad.git
-cd nudgecad
+git clone https://github.com/DreamOne09/yescad.git
+cd yescad
 node cli.mjs move example E04 1200 0
 node cli.mjs examples/office.plan report
 node cli.mjs inspect examples/revision.dxf
 node cli.mjs deliver "Finish a 12-person office layout with one meeting room and a pantry"
 node cli.mjs deliver "Design a 12 x 9 m classroom for 18 students in 3 rows with a 1.4 m centre aisle"
 node cli.mjs revise examples/Classroom-18.plan "Move the back row of desks and outlets forward 30 cm"
+node cli.mjs revise examples/Classroom-18.plan "Add a 1.8 x 0.6 m cabinet on each side of the whiteboard"
 node cli.mjs deliver "Prepare a client drawing set" examples/office.plan
 ```
 
@@ -77,14 +81,14 @@ Use `-` for standard input. The CLI also accepts `svg`, `plan` and `report`. Inv
 
 ## Connect an AI agent
 
-Use the local stdio MCP server with a compatible client. Replace the path with your checkout. On Windows, a path such as `C:/projects/nudgecad/mcp.mjs` works.
+Use the local stdio MCP server with a compatible client. Replace the path with your checkout. On Windows, a path such as `C:/projects/yescad/mcp.mjs` works.
 
 ```json
 {
   "mcpServers": {
-    "nudgecad": {
+    "yescad": {
       "command": "node",
-      "args": ["/absolute/path/to/nudgecad/mcp.mjs"]
+      "args": ["/absolute/path/to/yescad/mcp.mjs"]
     }
   }
 }
@@ -98,7 +102,7 @@ Open the returned address on the same machine as the MCP server. Review the prop
 
 | Tool | What it returns |
 | --- | --- |
-| `complete_project` | Send the brief with a typed `design`, custom `source`, or accepted `workspaceRevision`. For a row change include the `original` plan or use the accepted workspace. Returns a summary and local PDF, ZIP and individual file paths. |
+| `complete_project` | Send a brief with a typed `design` or custom `source`. For a desk or cabinet change, include the `original` plan or accepted `workspaceRevision` with the design. Returns the delivery summary and local file paths. |
 | `open_workspace` | A private local review URL, drawing report and revision. Optionally initialize with a plan. |
 | `read_workspace` | Current accepted report and review status, or the plan, DXF, SVG or CSV. |
 | `propose_edit` | A reviewable batch of 1–64 moves. Supply `revision` and `moves` with id, dx and dy in mm. |
@@ -108,7 +112,7 @@ Open the returned address on the same machine as the MCP server. Review the prop
 
 The three workspace tools share one in-memory drawing per MCP process. The [agent guide](AGENTS.md) explains how to check the result. The server does not call a language model. An external client may send your drawing to its provider. Only share authorized drawings.
 
-Each delivery writes a fresh folder under the system temp directory. Save your copy before cleanup, or set `NUDGECAD_OUTPUT_DIR` in the host environment to an existing private directory. The agent cannot specify a destination path through the tool. Nothing is sent to a customer automatically.
+Each delivery writes a fresh folder under the system temp directory. Save your copy before cleanup, or set `YESCAD_OUTPUT_DIR` in the host environment to an existing private directory. The agent cannot specify a destination path through the tool. Nothing is sent to a customer automatically.
 
 The local review server starts only on `open_workspace`, listens on 127.0.0.1 and shuts down with the process. Keep the whole URL private. Anyone with local access and this link can read or edit the session. Export a .plan before stopping the MCP server. The hosted playground runs independently and cannot connect to your private session.
 
@@ -119,6 +123,10 @@ The local review server starts only on `open_workspace`, listens on 127.0.0.1 an
 - **Inspection.** Existing text DXFs open as a read-only inventory. It measures the XY length of model-space LINE entities in drawing units, including lines used for symbols. It reports skipped entities. No DWG support, block expansion, polyline measurement or DXF round-trip editing.
 - **Engineering limits.** For design conversations only. Lines may overlap or cross walls. No obstacle routing, elevations, slope, clearance, load calculations, material allowances or code checks. Do not use these numbers for procurement or construction.
 
+## Upgrading from NudgeCAD
+
+YesCAD continues the same repository from v0.4.0. Existing `.plan` files still work. The CLI entry point `cli.mjs` and MCP entry point `mcp.mjs` are unchanged. The server now identifies itself as `yescad`. Update integrations that read the archive path to use `files["YesCAD.zip"]`. The previous `NUDGECAD_OUTPUT_DIR` variable is still accepted when `YESCAD_OUTPUT_DIR` is unset.
+
 ## Build and verify
 
 ```sh
@@ -128,8 +136,8 @@ node --test test.mjs
 node acceptance.mjs
 ```
 
-The build uses Rust stable and Node.js 20+. It produces `dist/nudgecad.wasm` and a self-contained `docs/index.html`. There are no Cargo or npm dependencies to install. The [checks](https://github.com/DreamOne09/nudgecad/actions/workflows/checks.yml) exercise the bundled and freshly compiled engines.
+The build uses Rust stable and Node.js 20+. It produces `dist/yescad.wasm` and a self-contained `docs/index.html`. There are no Cargo or npm dependencies to install. The [checks](https://github.com/DreamOne09/yescad/actions/workflows/checks.yml) exercise the bundled and freshly compiled engines.
 
-If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/nudgecad/issues) of a change you want to automate.
+If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/yescad/issues) of a change you want to automate.
 
-Community v0.4.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.5.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

@@ -1,5 +1,6 @@
 import {interpret} from './briefs.js';
 import {resolveDesign,classroomPlan,reviseRow} from './layout.js';
+import {addCabinets,markedDrawing} from './storage.js';
 
 export function officePlan(design) {
   const seats=design.seats??12;
@@ -101,15 +102,17 @@ export function makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch){
     if(typeof brief!=='string'||!brief.trim()||brief.length>3000)throw new Error('Supply a brief of 1 to 3000 characters.');
     if(source!==undefined&&(design||original!==undefined))throw new Error('Choose a custom drawing or a design, not both.');
     const intent=source===undefined?resolveDesign(design??interpret(brief)):null;
-    if(original!==undefined&&intent?.kind!=='revision')throw new Error('Use a revision request with an original plan.');
+    const editing=['revision','storage'].includes(intent?.kind);
+    if(original!==undefined&&!editing)throw new Error('Use a revision request with an original plan.');
     const template=!intent?null:intent.kind==='revision'?reviseRow(original,intent,draft,batch)
+      :intent.kind==='storage'?addCabinets(original,intent,draft)
       :intent.kind==='classroom'?classroomPlan(intent):officePlan(intent);
     const plan=template?template.plan:source;
     const doc=draft(plan);
     const r=doc.report;
     if(template && (r.seats.length!==template.seats||intent.widthMm&&intent.widthMm!==r.width||intent.depthMm&&intent.depthMm!==r.height))
       throw new Error('Layout did not meet the required seat count or dimensions.');
-    if(template&&intent.kind!=='revision'){
+    if(template&&!editing){
       for(const {bounds:[x,y,u,v]} of r.seats){
         const matches=r.points.filter(p=>p.system==='power'&&p.x>x&&p.x<u&&p.y>y&&p.y<v&&p.connected);
         if(matches.length!==1)throw new Error('Each desk must contain one connected power point.');
@@ -125,7 +128,7 @@ export function makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch){
       (template.assumedSize?'Assumed footprint':'Requested footprint')+' of '+r.width/1000+' x '+r.height/1000+' m. Furniture and service locations are illustrative.'
     ]:['Based on the supplied plan. Geometry and placement have not been field verified.',
       'Only the geometry in this drawing has been measured. Check the source against the brief.']);
-    const mode=!intent?'supplied-plan':intent.kind==='revision'?'revision':intent.kind+'-template';
+    const mode=!intent?'supplied-plan':editing?intent.kind:intent.kind+'-template';
     const summary={mode,notes,width:r.width,height:r.height,design:intent,
       workstations:r.seats.length,unit:'mm',length:r.length,points:r.points.length,
       ...(template?.difference?{revision:template.difference}:{}),
@@ -136,12 +139,13 @@ export function makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch){
       'drawing.plan':plan,'drawing.svg':doc.svg,'drawing.dxf':doc.dxf,
       'routes.csv':schedule(r),'points.csv':csv,
       'report.json':JSON.stringify({...r,delivery:summary},null,2)+'\n',
-      'NOTES.txt':notes.join('\n')+'\n\nOpen drawing.dxf as millimetres. Edit drawing.plan in NudgeCAD.\nThe PDF uses ASCII IDs for non-ASCII spaces. Full labels appear in the SVG.\nFor concept review only. No elevation, clearance, load, slope, allowance or compliance checks. Do not use for construction or procurement.\n'
+      'NOTES.txt':notes.join('\n')+'\n\nOpen drawing.dxf as millimetres. Edit drawing.plan in YesCAD.\nThe PDF uses ASCII IDs for non-ASCII spaces. Full labels appear in the SVG.\nFor concept review only. No elevation, clearance, load, slope, allowance or compliance checks. Do not use for construction or procurement.\n'
     };
     if(template?.difference){
       files['original.plan']=original;
       files['changes.json']=JSON.stringify(template.difference,null,2)+'\n';
       files['changes.txt']=template.details;
+      files['changes.svg']=markedDrawing(doc.svg,template.difference);
     }
     return {files,archive:packFiles(files),summary};
   };

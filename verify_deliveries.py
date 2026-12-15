@@ -14,7 +14,7 @@ from pypdf import PdfReader
 def inspect(root, name, expected):
     with ZipFile(root / (name + ".zip")) as z:
         assert z.testzip() is None
-        assert len(z.namelist()) == (11 if "revision" in name else 8)
+        assert len(z.namelist()) == (12 if name in ("Classroom-revision", "Classroom-storage") else 8)
         files = {f: z.read(f) for f in z.namelist()}
     report = json.loads(files["report.json"])
     summary = report["delivery"]
@@ -32,6 +32,7 @@ def inspect(root, name, expected):
     page = reader.pages[0]
     assert tuple(page.mediabox) == (0, 0, 1191, 842)
     text = page.extract_text()
+    assert "YesCAD" in text
     assert "Not for construction" in text
     assert f'{report["width"] // 1000} x 9 m' in text
     assert all(note in text for note in summary["notes"])
@@ -49,7 +50,7 @@ def inspect(root, name, expected):
     if name == "Classroom-storage":
         edges = {frozenset(((e.dxf.start.x, e.dxf.start.y), (e.dxf.end.x, e.dxf.end.y)))
                  for e in entities if e.dxftype() == "LINE" and e.dxf.layer == "A-FURN"}
-        for x in (900, 9300):
+        for x in (1125, 9075):
             corners = [(x, 8400), (x + 1800, 8400), (x + 1800, 9000), (x, 9000)]
             for a, b in zip(corners, corners[1:] + corners[:1]):
                 assert frozenset((a, b)) in edges
@@ -87,8 +88,21 @@ if __name__ == "__main__":
     folder = Path(sys.argv[1])
     inspect(folder, "Office-16", (48830, 3350, 2660))
     original = inspect(folder, "Classroom-18", (37246, 0, 0))
-    inspect(folder, "Classroom-storage", (37246, 0, 0))
+    storage = inspect(folder, "Classroom-storage", (37246, 0, 0))
     revised = inspect(folder, "Classroom-revision", (35446, 0, 0))
+    assert storage["original.plan"] == original["drawing.plan"]
+    assert storage["drawing.plan"].startswith(original["drawing.plan"])
+    for pack, expected in [(storage, 2), (revised, 12)]:
+        assert b'data-changes=' not in pack['drawing.svg']
+        overlay = ElementTree.fromstring(pack["changes.svg"]).find('.//*[@data-changes="true"]')
+        assert len(overlay) == expected
+        diff = json.loads(pack["changes.json"])
+        assert diff == json.loads(pack["report.json"])["delivery"]["revision"]
+        assert diff["action"] in pack["changes.txt"].decode()
+        regions = [item["bounds"] for item in diff["added"]] if "added" in diff else [
+            desk[k] for desk in diff["desks"] for k in ("from", "to")]
+        for rect, (x, y, u, v) in zip(overlay, regions):
+            assert [int(rect.attrib[k]) for k in ("x", "y", "width", "height")] == [x, y, u-x, v-y]
     assert revised["original.plan"] == original["drawing.plan"]
     changes = json.loads(revised["changes.json"])
     assert changes == json.loads(revised["report.json"])["delivery"]["revision"]

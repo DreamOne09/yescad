@@ -15,12 +15,14 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 28756 >>
+<< /Length 28830 >>
 stream
 1 1 1 rg 0 0 1191 842 re f
 0.07 0.15 0.19 rg 38 755 55 55 re f
-BT /B 36 Tf 0.77 0.98 0.38 rg 51 768 Td (N) Tj ET
-BT /B 11 Tf 0.29 0.38 0.43 rg 110 792 Td (NudgeCAD   /   CONCEPT STUDY) Tj ET
+0.77 0.98 0.38 RG 5 w 49 791 m 64 776 l S
+0.77 0.98 0.38 RG 5 w 64 776 m 83 799 l S
+0.77 0.98 0.38 RG 5 w 64 776 m 64 764 l S
+BT /B 11 Tf 0.29 0.38 0.43 rg 110 792 Td (YesCAD   /   CONCEPT STUDY) Tj ET
 BT /B 30 Tf 0.07 0.15 0.19 rg 109 758 Td (Office services layout) Tj ET
 BT /B 12 Tf 0.07 0.15 0.19 rg 893 792 Td (DRAWING  A-01     /     01 OF 01) Tj ET
 BT /R 11 Tf 0.29 0.38 0.43 rg 893 767 Td (A3   /   NOT TO SCALE   /   UNITS IN MM) Tj ET
@@ -588,5 +590,5 @@ xref
 trailer
 << /Root 1 0 R /Size 7 >>
 startxref
-29203
+29277
 %%EOF

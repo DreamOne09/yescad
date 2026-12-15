@@ -107,7 +107,7 @@ test('MCP initializes, lists tools, handles an edit, exports, measures and recov
 });
 test('the offline playground contains the same example and engine as the CLI',()=>{
   const html=readFileSync('docs/index.html','utf8');
-  assert.ok(html.includes(readFileSync('dist/nudgecad.wasm').toString('base64')));
+  assert.ok(html.includes(readFileSync('dist/yescad.wasm').toString('base64')));
   assert.ok(html.includes(JSON.stringify(sample)));
   assert.ok(html.includes(readFileSync('LICENSE','utf8').trim()));
 });
@@ -199,7 +199,7 @@ test('MCP returns real local files in one tool call',()=>{
   const result=JSON.parse(JSON.parse(proc.stdout.trim().split('\n')[1]).result.content[0].text);
   assert.equal(result.summary.workstations,6);
   assert.ok(readFileSync(result.files['overview.pdf']).length>1000);
-  assert.deepEqual(readFileSync(result.files['NudgeCAD.zip']),Buffer.from(deliver('6-desk office').archive));
+  assert.deepEqual(readFileSync(result.files['YesCAD.zip']),Buffer.from(deliver('6-desk office').archive));
 });
 
 const requests=JSON.parse(readFileSync(new URL('examples/briefs.json',import.meta.url)));
@@ -261,4 +261,67 @@ test('CLI sends a new revision, a byte-identical original and a change list',()=
   const result=JSON.parse(proc.stdout);
   assert.equal(readFileSync(result.files['original.plan'],'utf8'),classroom());
   assert.equal(JSON.parse(readFileSync(result.files['changes.json'])).delta.power,-1800);
+});
+
+const storage=JSON.parse(readFileSync(new URL('examples/custom-briefs.json',import.meta.url)));
+test('Rust reports normalized bounds, tag coordinates and conservative door swing boxes',()=>{
+  const report=draft('sheet 6000 4000\nwall 6000 4000 0 4000\ndoor 100 0 800 NE\ntag 2500 3600 F 白板\n').report;
+  assert.deepEqual(report.objects,[{kind:'wall',line:2,bounds:[0,4000,6000,4000]},{kind:'door',line:3,bounds:[100,0,900,800]}]);
+  assert.deepEqual(report.tags,[{id:'F',label:'白板',x:2500,y:3600,line:4}]);
+});
+test('cabinets use the actual board and dimensions, preserving IDs, comments and CRLF',()=>{
+  const original=classroom().replace('Whiteboard','白板').replace('B1 ','K1 ').replace('4050 8420 7950','3050 8420 7550').replaceAll('\n','\r\n')+'# Final note';
+  const en=deliver('Add a 1.2 x 0.45 m cabinet on each side of the whiteboard',undefined,{original});
+  const zh=deliver('白板兩側各放一個寬 120 公分深 45 公分的收納櫃',undefined,{original});
+  assert.deepEqual(en.archive,zh.archive);
+  assert.equal(en.files['original.plan'],original);
+  assert.ok(en.files['drawing.plan'].startsWith(original+'\r\n# Storage'));
+  assert.deepEqual(en.summary.revision.added.map(o=>[o.id,o.bounds]),[
+    ['K2',[925,8550,2125,9000]],['K3',[9175,8550,10375,9000]]
+  ]);
+  assert.deepEqual(draft(en.files['drawing.plan']).report.points,draft(original).report.points);
+});
+test('storage chooses free wall spans and avoids obstacles and routed links',()=>{
+  const original=classroom().replace('wall 0 9000 12000 9000','window 0 9000 1600 9000\nwall 1600 9000 12000 9000');
+  const safe=deliver(storage.en,undefined,{original});
+  assert.ok(safe.summary.revision.added[0].bounds[0]>1600);
+  for(const obstacle of ['box 50 8600 3550 8900','door 0 6000 3000 NE','window 200 9000 3900 9000',
+    'point extra power 2025 8900\nbox 0 8500 1000 8900\nbox 3000 8500 3800 8900',
+    'point first power 20 8500\npoint last power 4030 8500\nlink first last x']){
+    assert.throws(()=>deliver(storage.en,undefined,{original:classroom()+obstacle+'\n'}),/No clear/);
+  }
+});
+test('incomplete, ambiguous or conflicting storage requests are rejected',()=>{
+  const original=classroom();
+  for(const brief of ['Add cabinets on both sides of the whiteboard','Add a 1 x 1 m cabinet on the left of the whiteboard',
+    'Add 2 cabinets on each side of the whiteboard, 1200 x 450 mm','白板兩側各放一個寬 180 公分深 60 公分的收納櫃和洗手台',
+    '白板兩側各放一座寬 500 公分深 60 公分的收納櫃',storage.en.replace('18-seat','16-seat')])
+    assert.throws(()=>deliver(brief,undefined,{original}),brief);
+  for(const plan of [undefined,sample,original+'tag 200 7000 B2 Whiteboard\n',original.replace('tag 6000','tag 100'),
+    original.replace('wall 0 9000 12000 9000',''),deliver(storage.en,undefined,{original}).files['drawing.plan']])
+    assert.throws(()=>deliver(storage.en,undefined,{original:plan}));
+});
+test('change marks stay off the export layers and work for successive edits',()=>{
+  const first=deliver(requests.revision.en,undefined,{original:classroom()});
+  const second=deliver(storage.zh,undefined,{original:first.files['drawing.plan']});
+  assert.equal(second.files['original.plan'],first.files['drawing.plan']);
+  assert.equal(second.summary.length.power,35446);
+  for(const set of [first,second]){
+    assert.equal(Object.keys(set.files).length,12);
+    assert.match(set.files['changes.svg'],/data-changes="true"/);
+    assert.doesNotMatch(set.files['drawing.svg'],/data-changes/);
+    assert.deepEqual(set.files['drawing.dxf'],draft(set.files['drawing.plan']).dxf);
+  }
+});
+test('YesCAD CLI and complete_project produce the same storage ZIP',()=>{
+  const original=classroom(),brief=storage.zh;
+  const proc=run(['revise','-',brief],original);
+  assert.equal(proc.status,0,proc.stderr);
+  const a=JSON.parse(proc.stdout);
+  const req=[{method:'initialize'},{method:'tools/call',params:{name:'complete_project',arguments:{brief,original}}}]
+    .map((r,id)=>JSON.stringify({jsonrpc:'2.0',id,...r})).join('\n')+'\n';
+  const replies=run(['mcp'],req).stdout.trim().split('\n').map(s=>JSON.parse(s).result);
+  assert.equal(replies[0].serverInfo.name,'yescad');
+  const b=JSON.parse(replies[1].content[0].text);
+  assert.deepEqual(readFileSync(b.files['YesCAD.zip']),readFileSync(a.files['YesCAD.zip']));
 });

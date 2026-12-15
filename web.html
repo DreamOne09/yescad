@@ -8,13 +8,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="Create or revise an office or classroom plan. Download a local ZIP with an A3 PDF, editable drawing, DXF and schedules.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>NudgeCAD · From brief to drawing set</title>
+<title>YesCAD · From brief to drawing set</title>
 <style>/*STYLES*/</style>
 </head>
 <body>
 <header>
-  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" fill="#c3fa63"/><path d="M9 31V10L30 30V9M23 9H30V16" fill="none" stroke="#12242d" stroke-width="4"/></svg>NudgeCAD<span>Community</span></div>
-  <nav><button id="agents">Use with AI</button><a href="https://github.com/DreamOne09/nudgecad" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" fill="#c3fa63"/><path d="M8 14L19 25L33 8M19 25V34" fill="none" stroke="#12242d" stroke-width="4"/></svg>YesCAD<span>Community</span></div>
+  <nav><button id="agents">Use with AI</button><a href="https://github.com/DreamOne09/yescad" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
 </header>
 <main>
   <div class="line mainbar">
@@ -30,11 +30,15 @@
         <button type="button" data-kind="office">Office</button>
         <button type="button" data-kind="classroom">Classroom</button>
         <button type="button" data-kind="revision">Move a row</button>
+        <button type="button" data-kind="storage">Add cabinets</button>
         <select id="lang" aria-label="Example language"><option value="en">English</option><option value="zh">繁體中文</option></select>
       </div>
       <div class="briefRow">
         <textarea id="brief" maxlength="3000" rows="2" aria-describedby="recipe"></textarea>
-        <button class="dark" id="deliver" type="submit">Create drawing set ↓</button>
+        <div class="makeSet">
+          <button id="preview" type="button">Preview</button>
+          <button class="dark" id="deliver" type="submit">Download ZIP ↓</button>
+        </div>
       </div>
       <p id="recipe"></p>
       <output id="finished" aria-live="polite"></output>
@@ -73,7 +77,7 @@
         </form>
       </section>
       <section class="nudge">
-        <div class="kicker" id="changeTitle">TRY A NUDGE</div>
+        <div class="kicker" id="changeTitle">TRY A MOVE</div>
         <p id="notice" aria-live="polite"></p>
         <button id="change">Move E04 right 1.2 m →</button>
         <button id="tryReview">Review a 3-point example</button>
@@ -84,6 +88,18 @@
 </main>
 <dialog id="modal" aria-labelledby="title">
   <div class="line"><h2 id="title"></h2><button id="close">Close</button></div>
+  <div id="sheetPreview" hidden>
+    <div id="viewSwitch" role="group" aria-label="Drawing version">
+      <button id="viewOriginal">Original</button><button id="viewMarked">Changes</button><button id="viewFinal">Final</button>
+    </div>
+    <div id="previewPlot"></div>
+    <p id="previewSummary" aria-live="polite"></p>
+    <div id="previewButtons">
+      <span class="kicker" id="previewSpec"></span>
+      <button id="previewPDF">A3 PDF ↓</button>
+      <button id="previewZIP" class="dark">Download ZIP ↓</button>
+    </div>
+  </div>
   <div id="editor" hidden>
     <p>One command per line. Integer millimetres from the bottom left. Declare points before links.</p>
     <textarea id="source" spellcheck="false" aria-label="Plan source"></textarea>
@@ -104,13 +120,13 @@
   </div>
   <div id="ai" hidden>
     <p>Ask your connected agent to finish the drawings and return the PDF and ZIP. It can interpret your brief, prepare a custom plan or make a revised copy. This site runs local templates only. To try them in a terminal, use Node.js 20+.</p>
-    <pre>git clone https://github.com/DreamOne09/nudgecad.git
-cd nudgecad
+    <pre>git clone https://github.com/DreamOne09/yescad.git
+cd yescad
 node cli.mjs deliver "Prepare drawings for a 12-person office"</pre>
     <h3>MCP server configuration</h3>
-    <pre>{"mcpServers":{"nudgecad":{
+    <pre>{"mcpServers":{"yescad":{
   "command":"node",
-  "args":["/absolute/path/to/nudgecad/mcp.mjs"]
+  "args":["/absolute/path/to/yescad/mcp.mjs"]
 }}}</pre>
     <p>Replace the path with your local copy. Then tell your agent what to deliver. For example, “Add a storage cabinet on each side of the whiteboard. Make each one 1.8 m wide and 60 cm deep. Keep all 18 seats and return the PDF and editable drawings.”</p>
     <p>For a custom layout, send your connected agent the brief below. It includes the drawing as reference. Only share plans you have permission to send.</p>

@@ -9,7 +9,7 @@ import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
 import {deliver,draft} from './engine.mjs';
 
-const out=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'nudgecad-check-'));
+const out=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'yescad-check-'));
 if(process.argv[2])mkdirSync(out);
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const prompts=JSON.parse(read('examples/briefs.json'));
@@ -23,7 +23,7 @@ function call(args){
     {id:2,method:'tools/call',params:{name:'complete_project',arguments:args}}
   ];
   const proc=spawnSync(process.execPath,['mcp.mjs'],{encoding:'utf8',
-    env:{...process.env,NUDGECAD_OUTPUT_DIR:out},
+    env:{...process.env,YESCAD_OUTPUT_DIR:out},
     input:requests.map(r=>JSON.stringify({jsonrpc:'2.0',...r})).join('\n')+'\n'});
   assert.equal(proc.status,0,proc.stderr);
   const reply=JSON.parse(proc.stdout.trim().split('\n').at(-1));
@@ -37,13 +37,13 @@ for(const lang of ['en','zh']){
     const brief=prompts[kind][lang],design=designs[kind][lang];
     const editing=kind==='revision',office=kind==='office';
     const {files,summary}=call({brief,design,original:editing?original:undefined});
-    const zip=read(files['NudgeCAD.zip']);
+    const zip=read(files['YesCAD.zip']);
     const hash=createHash('sha256').update(zip).digest('hex');
     const offline=deliver(brief,undefined,editing?{original}:{});
     assert.equal(hash,createHash('sha256').update(offline.archive).digest('hex'));
     for(const [filename,data] of Object.entries(offline.files))
       assert.ok(read(files[filename]).equals(Buffer.from(data)),filename);
-    assert.equal(Object.keys(files).length,editing?12:9);
+    assert.equal(Object.keys(files).length,editing?13:9);
     const plan=read(files['drawing.plan'],'utf8');
     assert.equal(plan,read('examples/'+name+'.plan','utf8'));
     const report=JSON.parse(read(files['report.json']));
@@ -106,38 +106,42 @@ for(const lang of ['en','zh']){
     }
     if(lang==='en'){
       hashes[name]=hash;
-      for(const [file,suffix] of [['NudgeCAD.zip','zip'],['overview.pdf','pdf'],['drawing.plan','plan']])
+      for(const [file,suffix] of [['YesCAD.zip','zip'],['overview.pdf','pdf'],['drawing.plan','plan']])
         writeFileSync(join(out,name+'.'+suffix),read(files[file]),{flag:'wx'});
     }else assert.equal(hash,hashes[name]);
     console.log(lang,name,length.power+' mm',hash);
   }
 }
-// This fourth brief intentionally falls outside both offline recipes. Replay
-// the complete drawing authored by the host agent for this existing class.
+// The fourth request now works through the same typed and offline paths.
 const custom=JSON.parse(read('examples/custom-briefs.json'));
 const source=read('examples/Classroom-storage.plan','utf8');
 const base=read('examples/Classroom-18.plan','utf8');
 const additions=[
-  '# Two 1800 by 600 cabinets, balanced across the front wall',
-  'box 900 8400 2700 9000','tag 1800 8700 K1 Storage',
-  'box 9300 8400 11100 9000','tag 10200 8700 K2 Storage'
+  '# Storage / front wall / dimensions in mm',
+  'box 1125 8400 2925 9000','tag 2025 8700 K1 Storage',
+  'box 9075 8400 10875 9000','tag 9975 8700 K2 Storage'
 ].join('\n')+'\n';
 assert.equal(source.replace(additions,''),base);
 assert.notEqual(source,base);
 for(const [lang,brief] of Object.entries(custom)){
-  assert.throws(()=>deliver(brief));
-  const {files,summary}=call({brief,source});
-  assert.equal(summary.mode,'supplied-plan');
+  const {files,summary}=call({brief,original:base,design:designs.storage[lang]});
+  assert.equal(summary.mode,'storage');
+  assert.equal(read(files['original.plan'],'utf8'),base);
+  assert.equal(summary.revision.added.length,2);
+  assert.equal(Object.keys(files).length,13);
+  assert.equal(read(files['changes.svg'],'utf8').split('data-changes="true"')[1].match(/<rect /g)?.length,2);
+  const offline=deliver(brief,undefined,{original:base});
+  assert.ok(read(files['YesCAD.zip']).equals(Buffer.from(offline.archive)));
   assert.equal(summary.workstations,18);
   assert.deepEqual(summary.length,{power:37246,water:0,drain:0});
   assert.equal(read(files['drawing.plan'],'utf8'),source);
   const svg=read(files['drawing.svg'],'utf8');
   assert.equal(svg.match(/Storage/g)?.length,2);
-  const zip=read(files['NudgeCAD.zip']);
+  const zip=read(files['YesCAD.zip']);
   if(lang==='en'){
     writeFileSync(join(out,'Classroom-storage.zip'),zip,{flag:'wx'});
     writeFileSync(join(out,'Classroom-storage.pdf'),read(files['overview.pdf']),{flag:'wx'});
   }else assert.ok(zip.equals(read(join(out,'Classroom-storage.zip'))));
   console.log(lang,'Classroom-storage',createHash('sha256').update(zip).digest('hex'));
 }
-console.log('Six standard and two custom deliveries verified in',out);
+console.log('Eight bilingual deliveries verified in',out);

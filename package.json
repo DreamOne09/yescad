@@ -1,10 +1,10 @@
 {
-  "name": "nudgecad",
-  "version": "0.4.0",
+  "name": "yescad",
+  "version": "0.5.0",
   "private": true, "license": "MIT",
   "description": "From a brief to editable drawings. Local 2D CAD for people and AI agents.",
   "type": "module",
-  "bin": { "nudgecad": "./cli.mjs" },
+  "bin": { "yescad": "./cli.mjs", "nudgecad": "./cli.mjs" },
   "engines": { "node": ">=20" },
   "scripts": {
     "build": "node build.mjs",

@@ -38,7 +38,11 @@ In MCP, send `brief` and a [design object](examples/agent-designs.json) with who
 
 To move a row in a fresh copy send `original` and a design with kind `revision`, row `back` or `front` and signed `shiftMm` in ±5000 mm. The smallest or largest seat centre Y defines the row. Positive moves toward the top. Each desk must contain a single connected power point. The tool checks the swept seat bounds against other furniture, wall and window segments, door boxes and stationary points. This covers only the simple shapes in the plan. Routes, chair clearance and label collisions still need review. The ZIP includes `original.plan`, `changes.txt` and `changes.json`. A workspace export never applies edits to the live plan.
 
-The JSON report contains point coordinates, individual seat bounds, source line numbers, connectivity and per-route lengths in mm. The route CSV has one row per link and the point CSV one per point. A leading hyphen in an ID is protected with an apostrophe in CSV. Every link is counted separately even where it overlaps another.
+For cabinets, pass `original` and a design such as `{"kind":"storage","cabinetWidthMm":1800,"cabinetDepthMm":600,"seats":18}`. The seat count is optional and checked against the existing drawing. The supported width is 600–5000 mm and depth is 250–1500 mm. Place a single `Whiteboard` or `白板` tag inside one box in the upper half of the drawing. Use horizontal wall records at the top edge. The tool locates the two sides of the board and looks for free spans near their midpoints. It excludes occupied bounds, points, routed segments and tag anchors. It rejects ambiguous boards, existing storage along the front and drawings without two suitable spans. This 2D check does not consider heights, working clearances or actual installation conditions.
+
+Both kinds of revision include a fourth extra file, `changes.svg`. Green outlines mark the new positions. For a move, dashed outlines mark the old desk positions. Markup is separate from the PDF, DXF and editable plan. Each archive preserves the input to that one revision.
+
+The JSON report contains point coordinates, individual seat bounds, other normalized object bounds, label anchors, source line numbers, connectivity and per-route lengths in mm. The route CSV has one row per link and the point CSV one per point. A leading hyphen in an ID is protected with an apostrophe in CSV. Every link is counted separately even where it overlaps another.
 
 The DXF uses ASCII R12. Set one unit to one millimetre in the receiving application. Walls are centrelines. Dimension marks consist of lines and text. Non-ASCII space names use their IDs in DXF and full labels in SVG. Separate symbols from path geometry when measuring.
 
@@ -48,7 +52,7 @@ The DXF uses ASCII R12. Set one unit to one millimetre in the receiving applicat
 | E-POWER, P-WATER, P-DRAIN | Route LINE entities only |
 | E-POWER-PT, P-WATER-PT, P-DRAIN-PT | Point symbols and identifiers |
 
-The DXF inventory reads up to 250,000 group pairs and four million characters. The browser limits uploads to 4 MB and shows the first 500 layers. No unit conversion is performed. The inventory counts XY LINE segments in ENTITIES and skips other entities and paper-space lines. Use the schedule for route quantities in NudgeCAD plans.
+The DXF inventory reads up to 250,000 group pairs and four million characters. The browser limits uploads to 4 MB and shows the first 500 layers. No unit conversion is performed. The inventory counts XY LINE segments in ENTITIES and skips other entities and paper-space lines. Use the schedule for route quantities in YesCAD plans.
 
 ## References
 

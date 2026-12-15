@@ -32,11 +32,37 @@ function takeOnce(state,pattern,key){
   if(found.length)state.text=state.text.replace(pattern,' ');
   return found[0];
 }
+function storageBrief(state,take){
+  take(/\bwhiteboard\b|白板/g,'whiteboard')||unclear('Identify the whiteboard.');
+  take(/\b(?:on (?:each|either) side|(?:on )?both sides|(?:to the )?left and right)\b|左右兩側|左右兩邊|左右|兩側|兩邊/g,'cabinet positions')||unclear('This edit adds one cabinet on each side of the whiteboard.');
+  const count=take(/(\d+)\s*[- ]?(?:seats?\b|students?\b|人|席|位學生)/g,'existing seat count');
+  const dimensions=take(/(\d+(?:\.\d+)?)\s*(mm|cm|metres?|meters?|m\b|公分|公尺|毫米|米)?\s*(?:x|×|by|乘)\s*(\d+(?:\.\d+)?)\s*(mm|cm|metres?|meters?|m\b|公分|公尺|毫米|米)/g,'cabinet size');
+  let width,depth;
+  if(dimensions){
+    width=mm(dimensions[1],dimensions[2]||dimensions[4]);
+    depth=mm(dimensions[3],dimensions[4]);
+  }else{
+    const w=take(/(\d+(?:\.\d+)?)\s*(mm|cm|meters?|metres?|m)\s+wide\b|寬(?:度)?\s*(\d+(?:\.\d+)?)\s*(公分|公尺|毫米|米|mm|cm|m)/g,'cabinet width');
+    const d=take(/(\d+(?:\.\d+)?)\s*(mm|cm|meters?|metres?|m)\s+deep\b|深(?:度)?\s*(\d+(?:\.\d+)?)\s*(公分|公尺|毫米|米|mm|cm|m)/g,'cabinet depth');
+    if(!w||!d)unclear('Specify cabinet width and depth, for example 1800 x 600 mm.');
+    width=mm(w[1]??w[3],w[2]??w[4]);
+    depth=mm(d[1]??d[3],d[2]??d[4]);
+  }
+  state.text=state.text
+    .replace(/\bprepare\b|\beach 1(?=\s|$)/g,' ')
+    .replace(/\b(?:another|version|of|the|existing|current|classroom|keep|preserve|add|give|make|each|me|i|need|and|a|an|at|on|to|place|put|please|against|along|front wall|by|all|other|everything|else|unchanged|as is|furniture|outlets|desks|sockets|seats|them|drawings?|editable|files?|zip|pdf|dxf|with|send|return|provide|original|revised|change summary)\b/g,' ')
+    .replace(/\b(?:1\s+)?(?:storage\s+)?cabinets?\b/g,' ')
+    .replace(/幫我|請|把|教室|另出一版|另存新版|靠前牆|前牆|各放|各加|加上|新增|各設|加裝|各|放|加|設置|1座|1個|收納櫃|儲物櫃|櫃子|原本|的|家具|和|及|插座|課桌|都|保留|其他|不變|不動|給我|可編輯|圖面|圖檔|檔案|新版|差異摘要|在|與|並|一份/g,' ')
+    .replace(/[\s,;，。．：、.!?？!()「」'"/\u2014]+/g,'');
+  if(state.text)unclear('Unrecognized cabinet requirement near “'+state.text.slice(0,48)+'”.');
+  return {kind:'storage',cabinetWidthMm:width,cabinetDepthMm:depth,...(count?{seats:Number(count[1])}:{})};
+}
 export function interpret(brief){
   const state={text:normalized(brief)};
   const take=(regex,key)=>takeOnce(state,regex,key);
   if(/(?:\b(?:no|not|without|except|instead|or|less|more|only|exclude|omit)\b|不要(?!動其他)|不含|不需|無需|不設|不准|不能|禁止|除外|少於|至少|最多|最少|不可|或|僅|只|[-−]\s*\d|\d+\.\d+\s*(?:人|位|排|張|seats|people|rows|students|desks))/.test(state.text))
     unclear('A restriction or ambiguous number needs an agent.');
+  if(/\bcabinets?\b|收納櫃|儲物櫃|櫃子/.test(state.text))return storageBrief(state,take);
   const moving=/\b(?:move|shift|slide)\b|移動|移到|移近|移遠|前移|後移|移/.test(state.text);
   if(moving){
     if(!/\b(?:desks?|tables?|seats?|workstations?)\b|桌|座位/.test(state.text))unclear('This edit moves desks together with their power points.');
