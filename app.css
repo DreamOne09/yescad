@@ -1,0 +1,117 @@
+:root{--ink:#13262f;--muted:#50626c;--edge:#d6dfe1;--lime:#c3fa63;--mono:Consolas,"Courier New",monospace}
+*{box-sizing:border-box}
+body{color:var(--ink);background:#f1f4f3;margin:0;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif}
+header,.line,nav,.brand,.actions,.compare,.layer,.download button{display:flex;align-items:center;gap:12px}
+header,.line,.download button{justify-content:space-between}
+header{background:var(--ink);color:white;padding:14px 4vw}
+.brand{font-size:23px;font-weight:750;letter-spacing:-1.1px}
+.brand span{font-size:13px;font-weight:500;letter-spacing:.1px;color:#cedbdc;padding-left:12px;border-left:1px solid #5b6d75}
+button,input,select,textarea,a{color:inherit;font:inherit}
+button,a,select,input:not([type=checkbox]){padding:9px 14px;border:1px solid #acbbbe;border-radius:5px;background:white;font-weight:600;min-height:41px;font-size:14px}
+button,select,label.compare,label.layer,a{cursor:pointer}
+button:hover,select:hover{background:#eef5f3;border-color:#556c73}
+button:disabled{opacity:.48;cursor:default}
+:focus-visible{outline:3px solid #097ced;outline-offset:3px}
+button.dark{color:#fff;background:var(--ink);border-color:var(--ink)}
+button.dark:hover{background:#244654}
+nav a,nav button{background:transparent;color:white;border-color:#52656a;text-decoration:none}
+nav button{border-color:transparent}
+nav a:hover,nav button:hover{background:#29434e}
+main{max-width:1630px;margin:auto;padding:0 4vw}
+.mainbar{margin:23px 0 20px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.35vw,36px);letter-spacing:-.048em;line-height:1.2;margin-top:6px;font-weight:720}
+h1 span{color:var(--muted);font-weight:480}
+h2{font-size:17px;letter-spacing:-.03em}
+.mono,.kicker,small,pre,textarea,td{font-family:var(--mono)}
+.kicker{font-size:12px;letter-spacing:1.15px;color:var(--muted);font-weight:bold}
+#docName{overflow-wrap:anywhere}
+.work{display:grid;grid-template-columns:minmax(0,1fr) 310px;border:1px solid #c4cfd0;background:white}
+.paper,aside{display:flex;flex-direction:column;min-width:0}
+.tools,.info{padding:12px 17px;flex-wrap:wrap}
+.tools{border-bottom:1px solid var(--edge)}
+.tools button{font-size:13px;min-height:34px;padding:6px 10px}
+.info{border-top:1px solid var(--edge)}
+.tools,.info,footer{font-size:13px;color:var(--muted)}
+.actions,.compare{gap:8px;flex-wrap:wrap}
+.compare{margin-left:6px}
+input[type=checkbox]{accent-color:var(--ink);width:16px;height:16px;margin:0}
+#canvas{display:grid;align-items:center;flex:1;padding:18px;background-image:radial-gradient(#dae3e3 .8px,transparent .9px);background-size:17px 17px}
+#drawing{min-width:0}
+#drawing>svg{width:100%;display:block;max-height:64vh;min-height:355px;user-select:none;-webkit-user-select:none}
+[data-point]{cursor:grab;touch-action:none}
+[data-point]:hover circle,[data-point].active circle{fill:#ffecac;stroke-width:50}
+[data-point].active text{fill:#702e0f;stroke:#ffe7b8}
+#ghost{pointer-events:none}
+aside{border-left:1px solid var(--edge)}
+section{padding:20px}
+section+section{border-top:1px solid var(--edge)}
+#layers{margin:11px 0}
+.layer{font-size:14px;min-height:34px;gap:8px}
+.layer i{height:3px;width:15px;background:var(--swatch)}
+.layer:hover{background:#f3f7f6}
+.layer b,.total b{font:600 15px var(--mono);margin-left:auto}
+.total{border-top:1px dashed #bcc9ca;font-size:14px;padding-top:12px;font-weight:600}
+.total b{font-size:20px}
+#point{min-width:95px;padding:6px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.fields label{font:13px var(--mono);color:var(--muted)}
+.fields input{width:100%;color:var(--ink);font:16px var(--mono);margin-top:5px}
+form button,.nudge button,.download button{width:100%}
+.nudge{background:var(--ink);color:white;flex:1}
+.nudge .kicker{color:var(--lime)}
+.nudge p{margin:9px 0 15px;font-size:15px;white-space:pre-line}
+.nudge button{background:var(--lime);border-color:var(--lime);font-weight:700;color:var(--ink)}
+.nudge button:hover{background:#d6ff92}
+footer{padding:14px 0 20px;flex-wrap:wrap}
+[hidden]{display:none!important}
+#error,#syntax{color:#8f2810;background:#fff3e9;padding:10px;font-weight:600}
+#syntax:empty{display:none}
+dialog{color:inherit;width:min(655px,94vw);border:1px solid var(--ink);padding:25px;max-height:95dvh}
+dialog::backdrop{background:#10273188}
+dialog h2{font-size:22px}
+dialog p,dialog textarea{margin:13px 0}
+textarea,pre{width:100%;padding:14px;font-size:14px;background:#11252d;color:#f0fbf5;border:0;overflow:auto}
+textarea{height:45vh;white-space:pre;resize:vertical}
+#prompt{height:16vh}
+.download button{margin-top:8px}
+small{font-size:14px}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:7px;border-bottom:1px solid var(--edge);text-align:right}
+td:first-child,th:first-child{text-align:left}
+@media(max-width:990px){
+  .work{grid-template-columns:minmax(0,1fr)}
+  aside{border:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr}
+  aside section+section{border-top:0}
+  .nudge{grid-column:1/-1;grid-row:1;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .nudge p{margin:0}.nudge button{width:auto}
+  #drawing>svg{min-height:auto;max-height:56vh}
+}
+@media(max-width:610px){
+  main{padding:0 3vw}
+  header{padding:11px 3vw}
+  .brand{font-size:19px;gap:7px}
+  .brand svg{width:29px;height:29px}
+  .brand span,.tools #size,.nudge .kicker{display:none}
+  nav{gap:4px}
+  nav a,nav button{font-size:13px;padding:9px 6px}
+  .mainbar{margin:16px 0}
+  h1{font-size:clamp(19px,5.5vw,26px)}
+  .mainbar .actions{width:100%}
+  .mainbar button{flex:1;padding:9px 4px;font-size:13px}
+  .tools,.info{padding:9px}
+  .actions{gap:6px}
+  .tools button{padding:8px}
+  .tools .compare{margin:0;font-size:12px}
+  .info{font-size:12px;gap:5px}
+  #canvas{padding:10px 2px}
+  aside{display:flex;flex-direction:column}
+  .nudge{order:-1;display:block}
+  .nudge button{width:100%}
+  .nudge p{margin-bottom:10px}
+  section{padding:16px}
+  section+section{border-top:1px solid var(--edge)}
+  .layer{min-height:39px}
+  dialog{padding:15px}
+}

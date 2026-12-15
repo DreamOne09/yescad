@@ -1,0 +1,42 @@
+#!/usr/bin/env node
+import {readFileSync, writeFileSync} from 'node:fs';
+import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
+
+const usage = [
+  'NudgeCAD Community 0.1.0',
+  '  nudgecad <file.plan | - | example> [report | plan | svg | dxf | csv]',
+  '  nudgecad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
+  '  nudgecad inspect <file.dxf | ->',
+  '  nudgecad mcp',
+  'Read stdin with -. Results go to stdout. Use signed integers in mm.'
+].join('\n');
+const args=process.argv.slice(2);
+const load=path=>path==='example'?sample:readFileSync(path==='-'?0:path,'utf8');
+function run(){
+  if(args[0]==='inspect' && args.length===2) return inspectDxf(load(args[1]));
+  const moving=args[0]==='move';
+  if(moving) args.shift();
+  if(!args[0]||args.length>(moving?5:2)) throw new Error(usage);
+  let src=load(args[0]),format=args[1]??'report';
+  if(moving){
+    const [,id,dx,dy,mode='change']=args;
+    if(![dx,dy].every(v=>/^[+-]?\d+$/.test(v))) throw new Error(usage);
+    const change=movePoint(src,id,+dx,+dy);
+    if(mode==='change') return change;
+    src=change.plan;format=mode;
+  }
+  const doc=draft(src);
+  if(format==='plan') return src;
+  if(format==='csv') return schedule(doc.report);
+  if(['report','dxf','svg'].includes(format)) return doc[format];
+  throw new Error(usage);
+}
+if(args[0]==='mcp') await import('./mcp.mjs');
+else if(!args.length || ['-h','--help','--version'].includes(args[0])) console.log(usage);
+else try{
+  const result=run();
+  writeFileSync(1,typeof result==='string'?result:JSON.stringify(result,null,2)+'\n');
+}catch(error){
+  console.error(JSON.stringify({error:error.message}));
+  process.exitCode=1;
+}

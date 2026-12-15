@@ -1,0 +1,111 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {spawnSync} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {draft,movePoint,sample,inspectDxf,schedule} from './engine.mjs';
+
+const base='sheet 6500 4500\npoint E01 power 300 300\npoint E02 power 800 700\n';
+const run=(args,input='')=>spawnSync(process.execPath,['cli.mjs',...args],{input,encoding:'utf8',cwd:new URL('.',import.meta.url)});
+
+test('a single edit produces a deterministic and reversible measurement',()=>{
+  const before=draft(sample);
+  const c=movePoint(sample,'E04',1200,0);
+  assert.equal(before.report.points.length,12);
+  assert.equal(before.report.links,9);
+  assert.ok(before.report.points.every(p=>p.connected));
+  assert.deepEqual(c.before,{power:17410,water:3660,drain:2440});
+  assert.deepEqual(c.after,{power:18610,water:3660,drain:2440});
+  assert.deepEqual(c.delta,{power:1200,water:0,drain:0});
+  assert.equal(movePoint(c.plan,'E04',-1200,0).plan,sample);
+  assert.deepEqual(draft(sample),before);
+});
+test('changing a point preserves all unrelated whitespace and inline comments',()=>{
+  const src='sheet 6000 4000\r\n  point P1 water   1030\t2600  # tap\r\n';
+  assert.equal(movePoint(src,'P1',170,-200).plan,src.replace('1030\t2600','1200\t2400'));
+});
+test('both elbows follow the requested axis and have equal projected length',()=>{
+  const x=draft(base+'link E01 E02 x'),y=draft(base+'link E01 E02 y');
+  assert.deepEqual(x.report.length,y.report.length);
+  assert.equal(x.report.length.power,900);
+  assert.match(x.svg,/M300 300L800 300/);
+  assert.match(y.svg,/M300 300L300 700/);
+});
+test('an isolated point appears in the report',()=>{
+  assert.equal(draft(base).report.points[0].connected,false);
+});
+test('exports keep UTF-8 tags in SVG and portable identifiers in ASCII DXF',()=>{
+  const doc=draft(base+'tag 900 1000 Z1 工作區');
+  assert.match(doc.svg,/Z1  工作區/);
+  assert.match(doc.dxf,/\r\n1\r\nZ1\r\n/);
+  assert.doesNotMatch(doc.dxf,/[^\x00-\x7f]/);
+});
+test('route CSV and point glyphs stay separate from DXF path totals',()=>{
+  for(const s of [sample,movePoint(sample,'E04',1200,0).plan,base+'link E01 E02 y']){
+    const {report,dxf}=draft(s);
+    const layers=inspectDxf(dxf).layers;
+    const rows=schedule(report).trim().split('\r\n').slice(1).map(row=>row.split(','));
+    assert.equal(rows.length,report.links);
+    for(const [k,name] of [['power','E-POWER'],['water','P-WATER'],['drain','P-DRAIN']]){
+      const count=rows.reduce((sum,row)=>sum+(row[0]===k?Number(row[4]):0),0);
+      assert.equal(layers.find(l=>l.layer===name)?.length??0,count);
+      assert.equal(count,report.length[k]);
+    }
+  }
+});
+test('DXF inventory only measures model-space LINE in ENTITIES',()=>{
+  const input='0\nSECTION\n2\nBLOCKS\n0\nLINE\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n0\nLINE\n8\nA\n10\n0\n20\n1\n11\n3\n21\n5\n0\nINSERT\n8\nA\n0\nLINE\n67\n1\n8\nA\n0\nENDSEC\n0\nEOF\n';
+  assert.deepEqual(inspectDxf(input).layers,[{layer:'A',lines:1,skipped:2,length:5}]);
+  assert.throws(()=>inspectDxf(input.replace('11\n3','11\nNaN')),/coordinates/);
+  assert.throws(()=>inspectDxf(input.slice(0,-6)),/complete|pairs/);
+  assert.throws(()=>inspectDxf('binary\0'),/text DXF/);
+});
+test('reject invalid moves without modifying the source',()=>{
+  for(const args of [['X',1,0],['E04',1.2,0],['E01',-560,0],['E04',-1800,0]])assert.throws(()=>movePoint(sample,...args));
+  assert.equal(draft(sample).report.length.power,17410);
+});
+for(const [input,msg] of [
+  ['link E01 Q02 y',/end point/],['point X water 10 10\nlink E01 X x',/different systems/],
+  ['point E01 water 10 10',/Duplicate ID/],['point X power 100000 300',/outside/],
+  ['point X power 300 300',/same position/],['link E01 E02 x\nlink E02 E01 y',/Duplicate link/],
+  ['wall 0 0 1 3',/horizontal/],['tag 10 20 A01 <script>',/24 letters/],
+  ['point "a" power 0 0',/IDs must/],['#'.repeat(65536),/64 KiB/],['#\n'.repeat(1000),/1000 lines/]
+]) test('reject invalid plans - '+msg,()=>assert.throws(()=>draft(base+input),msg));
+test('CLI takes stdin, reports invalid inputs on stderr and exports a revised DXF',()=>{
+  assert.equal(JSON.parse(run(['-'],sample).stdout).length.power,17410);
+  const bad=run(['-'],base+'link E02 Z x');
+  assert.equal(bad.status,1);
+  assert.match(JSON.parse(bad.stderr).error,/Line 4/);
+  const dxf=run(['move','example','E04','1200','0','dxf']).stdout;
+  assert.match(dxf,/E-POWER-PT\r\n10\r\n5800\r\n20\r\n1700/);
+  const report=JSON.parse(run(['inspect','-'],dxf).stdout);
+  assert.equal(report.layers.find(l=>l.layer==='E-POWER').length,18610);
+});
+test('MCP initializes, lists tools, handles an edit, exports, measures and recovers from bad input',()=>{
+  const call=(id,name,args)=>({id,method:'tools/call',params:{name,arguments:args}});
+  const messages=[
+    {id:1,method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{},clientInfo:{name:'test',version:'1'}}},
+    {method:'notifications/initialized'},{id:2,method:'tools/list'},
+    call(3,'move_point',{id:'E04',dx:1200,dy:0}),
+    call(4,'draft_plan',{source:'bad'}),call(5,'draft_plan',{format:'dxf'}),
+    call(6,'inspect_dxf',{text:draft(sample).dxf}),call(7,'move_point',{id:'E04',dx:1.5,dy:0}),
+    call(8,'draft_plan',{format:'report',source:sample})
+  ].map(r=>JSON.stringify({jsonrpc:'2.0',...r})).join('\n')+'\n';
+  const result=run(['mcp'],messages);
+  assert.equal(result.status,0);
+  const replies=result.stdout.trim().split('\n').map(s=>JSON.parse(s));
+  const output=index=>replies[index].result.content[0].text;
+  assert.equal(replies.length,8);
+  assert.equal(replies[0].result.protocolVersion,'2025-06-18');
+  assert.equal(replies[1].result.tools.length,3);
+  assert.equal(JSON.parse(output(2)).after.power,18610);
+  assert.ok(replies[3].result.isError);
+  assert.equal(output(4),draft(sample).dxf);
+  assert.equal(JSON.parse(output(5)).layers.length,10);
+  assert.equal(replies[6].error.code,-32602);
+  assert.equal(JSON.parse(output(7)).length.power,17410);
+});
+test('the offline playground contains the same example and engine as the CLI',()=>{
+  const html=readFileSync('docs/index.html','utf8');
+  assert.ok(html.includes(readFileSync('dist/nudgecad.wasm').toString('base64')));
+  assert.ok(html.includes(JSON.stringify(sample)));
+});

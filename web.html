@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Move a point and measure the change in a floor plan. Local 2D CAD in Rust and WebAssembly, with SVG, DXF, CSV and MCP.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>NudgeCAD · Move a point, measure the change</title>
+<style>/*STYLES*/</style>
+</head>
+<body>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" width="36" height="36" aria-hidden="true"><rect width="40" height="40" fill="#c3fa63"/><path d="M9 31V10L30 30V9M23 9H30V16" fill="none" stroke="#12242d" stroke-width="4"/></svg>NudgeCAD<span>Community</span></div>
+  <nav><button id="agents">Use with AI</button><a href="https://github.com/DreamOne09/nudgecad" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
+</header>
+<main>
+  <div class="line mainbar">
+    <div><p class="kicker">2D WORKSPACE &nbsp; / &nbsp; <span id="docName">OFFICE.PLAN</span></p>
+    <h1>Move a point. <span>Measure the change.</span></h1></div>
+    <div class="actions">
+      <button id="open">Open file</button><input hidden type="file" id="file" accept=".plan,.txt,.dxf">
+      <button id="edit">Edit source</button><button id="export" class="dark">Export ↓</button>
+    </div>
+  </div>
+  <div id="error" role="alert" hidden></div>
+  <div class="work">
+    <div class="paper">
+      <div class="line tools">
+        <div class="actions"><button id="undo" disabled>↶ Undo</button><button id="reset">Reset</button><label class="compare"><input type="checkbox" id="compare" checked> Show changes</label></div>
+        <span id="size" class="mono"></span>
+      </div>
+      <div id="canvas"><div id="drawing"></div></div>
+      <div class="line info"><span id="stat"></span><span id="grid">Drag to snap · 100 mm</span></div>
+    </div>
+    <aside>
+      <section>
+        <div class="line"><h2>Route lengths</h2><span class="kicker">XY / m</span></div>
+        <div id="layers"></div>
+        <div class="line total"><span>Total</span><b id="total"></b></div>
+      </section>
+      <section id="inspector">
+        <div class="line"><h2>Move point</h2><select id="point" aria-label="Selected point"></select></div>
+        <form id="coords" novalidate>
+          <div class="fields"><label>X · mm<input id="x" inputmode="numeric"></label><label>Y · mm<input id="y" inputmode="numeric"></label></div>
+          <button type="submit">Apply coordinates</button>
+        </form>
+      </section>
+      <section class="nudge">
+        <div class="kicker" id="changeTitle">TRY A NUDGE</div>
+        <p id="notice" aria-live="polite"></p>
+        <button id="change">Move E04 right 1.2 m →</button>
+      </section>
+    </aside>
+  </div>
+  <footer class="line"><span>Concept drawings only. Routes can cross walls. Lengths exclude vertical runs and allowances.</span><span>Rust + WebAssembly &nbsp; / &nbsp; Local processing</span></footer>
+</main>
+<dialog id="modal" aria-labelledby="title">
+  <div class="line"><h2 id="title"></h2><button id="close">Close</button></div>
+  <div id="editor" hidden>
+    <p>One command per line. Integer millimetres from the bottom left. Declare points before links.</p>
+    <textarea id="source" spellcheck="false" aria-label="Plan source"></textarea>
+    <p id="syntax" role="alert"></p>
+    <div class="line"><button id="example">Load example in editor</button><button id="apply" class="dark">Validate & draw</button></div>
+  </div>
+  <div id="downloads" hidden>
+    <p>Exports include all layers. Keep a .plan file for future edits. Choose millimetres when opening the R12 DXF.</p>
+    <div class="download">
+      <button data-save="plan">Editable plan <small>.plan ↓</small></button>
+      <button data-save="dxf">CAD drawing <small>.dxf ↓</small></button>
+      <button data-save="svg">Vector drawing <small>.svg ↓</small></button>
+      <button data-save="csv">Route schedule <small>.csv ↓</small></button>
+      <button data-save="json">Geometry report <small>.json ↓</small></button>
+    </div>
+  </div>
+  <div id="ai" hidden>
+    <p>Connect the local MCP server to your AI client with Node.js 20 or newer. Run these commands in a terminal to try the same edit.</p>
+    <pre>git clone https://github.com/DreamOne09/nudgecad.git
+cd nudgecad
+node cli.mjs move example E04 1200 0</pre>
+    <h3>MCP server configuration</h3>
+    <pre>{"mcpServers":{"nudgecad":{
+  "command":"node",
+  "args":["/absolute/path/to/nudgecad/mcp.mjs"]
+}}}</pre>
+    <p>Replace the path with your local copy. Ask your agent to move E04 right by 1200 mm in the example with move_point and compare all three lengths.</p>
+    <p>For the current drawing, copy the prompt below into an AI chat and paste the returned plan into Edit source. Only share plans you have permission to send.</p>
+    <textarea id="prompt" readonly aria-label="AI prompt for current plan"></textarea>
+    <button id="copy">Copy prompt with plan</button>
+  </div>
+  <div id="inventory" hidden>
+    <p id="scope"></p><div class="scroll"><table><thead><tr><th>Layer</th><th>Lines</th><th>XY length</th><th>Skipped</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <p>Read-only. Check the file's units before using these numbers. The current plan has not changed.</p>
+  </div>
+</dialog>
+<script>/*APP*/</script>
+</body>
+</html>

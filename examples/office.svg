@@ -1,0 +1,182 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-980 -970 13600 9510" role="img" aria-label="Floor plan in millimetres"><g transform="translate(0 8000) scale(1 -1)" font-family="Arial,Microsoft JhengHei,sans-serif" font-weight="600" fill="none" stroke-linecap="square"><g data-layer="A-FURN" stroke="#a5b3bb"><path d="M1400 4400L3190 4400" stroke-width="24"/>
+<path d="M3190 4400L3190 5620" stroke-width="24"/>
+<path d="M3190 5620L1400 5620" stroke-width="24"/>
+<path d="M1400 5620L1400 4400" stroke-width="24"/>
+<path d="M1400 5010L3190 5010" stroke-width="16"/>
+<circle cx="1847" cy="4470" r="140" fill="white" stroke-width="20"/>
+<circle cx="1847" cy="5550" r="140" fill="white" stroke-width="20"/>
+<circle cx="2743" cy="4470" r="140" fill="white" stroke-width="20"/>
+<circle cx="2743" cy="5550" r="140" fill="white" stroke-width="20"/>
+<path d="M4320 4400L6110 4400" stroke-width="24"/>
+<path d="M6110 4400L6110 5620" stroke-width="24"/>
+<path d="M6110 5620L4320 5620" stroke-width="24"/>
+<path d="M4320 5620L4320 4400" stroke-width="24"/>
+<path d="M4320 5010L6110 5010" stroke-width="16"/>
+<circle cx="4767" cy="4470" r="140" fill="white" stroke-width="20"/>
+<circle cx="4767" cy="5550" r="140" fill="white" stroke-width="20"/>
+<circle cx="5663" cy="4470" r="140" fill="white" stroke-width="20"/>
+<circle cx="5663" cy="5550" r="140" fill="white" stroke-width="20"/>
+<path d="M1400 2500L3190 2500" stroke-width="24"/>
+<path d="M3190 2500L3190 3720" stroke-width="24"/>
+<path d="M3190 3720L1400 3720" stroke-width="24"/>
+<path d="M1400 3720L1400 2500" stroke-width="24"/>
+<path d="M1400 3110L3190 3110" stroke-width="16"/>
+<circle cx="1847" cy="2570" r="140" fill="white" stroke-width="20"/>
+<circle cx="1847" cy="3650" r="140" fill="white" stroke-width="20"/>
+<circle cx="2743" cy="2570" r="140" fill="white" stroke-width="20"/>
+<circle cx="2743" cy="3650" r="140" fill="white" stroke-width="20"/>
+<path d="M4320 2500L6110 2500" stroke-width="24"/>
+<path d="M6110 2500L6110 3720" stroke-width="24"/>
+<path d="M6110 3720L4320 3720" stroke-width="24"/>
+<path d="M4320 3720L4320 2500" stroke-width="24"/>
+<path d="M4320 3110L6110 3110" stroke-width="16"/>
+<circle cx="4767" cy="2570" r="140" fill="white" stroke-width="20"/>
+<circle cx="4767" cy="3650" r="140" fill="white" stroke-width="20"/>
+<circle cx="5663" cy="2570" r="140" fill="white" stroke-width="20"/>
+<circle cx="5663" cy="3650" r="140" fill="white" stroke-width="20"/>
+<path d="M8500 5200L11000 5200" stroke-width="24"/>
+<path d="M11000 5200L11000 6350" stroke-width="24"/>
+<path d="M11000 6350L8500 6350" stroke-width="24"/>
+<path d="M8500 6350L8500 5200" stroke-width="24"/>
+<path d="M8500 5775L11000 5775" stroke-width="16"/>
+<circle cx="9125" cy="5270" r="140" fill="white" stroke-width="20"/>
+<circle cx="9125" cy="6280" r="140" fill="white" stroke-width="20"/>
+<circle cx="10375" cy="5270" r="140" fill="white" stroke-width="20"/>
+<circle cx="10375" cy="6280" r="140" fill="white" stroke-width="20"/>
+<path d="M11000 400L11600 400" stroke-width="24"/>
+<path d="M11600 400L11600 3400" stroke-width="24"/>
+<path d="M11600 3400L11000 3400" stroke-width="24"/>
+<path d="M11000 3400L11000 400" stroke-width="24"/>
+<path d="M11080 1000L11520 1000" stroke-width="24"/>
+<path d="M11520 1000L11520 1690" stroke-width="24"/>
+<path d="M11520 1690L11080 1690" stroke-width="24"/>
+<path d="M11080 1690L11080 1000" stroke-width="24"/>
+<path d="M11080 1840L11520 1840" stroke-width="24"/>
+<path d="M11520 1840L11520 2520" stroke-width="24"/>
+<path d="M11520 2520L11080 2520" stroke-width="24"/>
+<path d="M11080 2520L11080 1840" stroke-width="24"/>
+<path d="M8000 150L10000 150" stroke-width="24"/>
+<path d="M10000 150L10000 680" stroke-width="24"/>
+<path d="M10000 680L8000 680" stroke-width="24"/>
+<path d="M8000 680L8000 150" stroke-width="24"/>
+</g>
+<g data-layer="A-WALL" stroke="#263749"><path d="M0 0L1250 0" stroke-width="108"/>
+<path d="M2350 0L12000 0" stroke-width="108"/>
+<path d="M12000 0L12000 8000" stroke-width="108"/>
+<path d="M12000 8000L11100 8000" stroke-width="108"/>
+<path d="M8300 8000L6800 8000" stroke-width="108"/>
+<path d="M900 8000L0 8000" stroke-width="108"/>
+<path d="M0 8000L0 5400" stroke-width="108"/>
+<path d="M0 2600L0 0" stroke-width="108"/>
+<path d="M7500 0L7500 700" stroke-width="108"/>
+<path d="M7500 1700L7500 4400" stroke-width="108"/>
+<path d="M7500 5400L7500 8000" stroke-width="108"/>
+<path d="M7500 3800L12000 3800" stroke-width="108"/>
+</g>
+<g data-layer="A-OPEN" stroke="#64798a"><path d="M1250 0L1250 1100" stroke-width="38"/>
+<path stroke-width="19" d="M2350 0A1100 1100 0 0 1 1250 1100"/>
+<path d="M7500 700L8500 700" stroke-width="38"/>
+<path stroke-width="19" d="M8500 700A1000 1000 0 0 1 7500 1700"/>
+<path d="M7500 4400L8500 4400" stroke-width="38"/>
+<path stroke-width="19" d="M8500 4400A1000 1000 0 0 1 7500 5400"/>
+<path d="M900 7958L6800 7958" stroke-width="24"/>
+<path d="M900 8042L6800 8042" stroke-width="24"/>
+<path d="M900 7935L900 8065" stroke-width="42"/>
+<path d="M2375 7935L2375 8065" stroke-width="42"/>
+<path d="M3850 7935L3850 8065" stroke-width="42"/>
+<path d="M5325 7935L5325 8065" stroke-width="42"/>
+<path d="M6800 7935L6800 8065" stroke-width="42"/>
+<path d="M8300 7958L11100 7958" stroke-width="24"/>
+<path d="M8300 8042L11100 8042" stroke-width="24"/>
+<path d="M8300 7935L8300 8065" stroke-width="42"/>
+<path d="M9000 7935L9000 8065" stroke-width="42"/>
+<path d="M9700 7935L9700 8065" stroke-width="42"/>
+<path d="M10400 7935L10400 8065" stroke-width="42"/>
+<path d="M11100 7935L11100 8065" stroke-width="42"/>
+<path d="M-42 2600L-42 5400" stroke-width="24"/>
+<path d="M42 2600L42 5400" stroke-width="24"/>
+<path d="M-65 2600L65 2600" stroke-width="42"/>
+<path d="M-65 3300L65 3300" stroke-width="42"/>
+<path d="M-65 4000L65 4000" stroke-width="42"/>
+<path d="M-65 4700L65 4700" stroke-width="42"/>
+<path d="M-65 5400L65 5400" stroke-width="42"/>
+</g>
+<g data-layer="A-NOTE" stroke="#516374"><path d="M0 8135L0 8560" stroke-width="14"/>
+<path d="M-62 8335L62 8465" stroke-width="22"/>
+<path d="M12000 8135L12000 8560" stroke-width="14"/>
+<path d="M11938 8335L12062 8465" stroke-width="22"/>
+<path d="M-565 0L-135 0" stroke-width="14"/>
+<path d="M-465 -62L-335 62" stroke-width="22"/>
+<path d="M-565 8000L-135 8000" stroke-width="14"/>
+<path d="M-465 7938L-335 8062" stroke-width="22"/>
+<path d="M0 8400L12000 8400" stroke-width="14"/>
+<path d="M-400 0L-400 8000" stroke-width="14"/>
+<text transform="translate(6000 8400) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#516374" font-size="210" text-anchor="middle">12000</text>
+<text transform="translate(-400 4000) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#516374" font-size="210" text-anchor="middle">8000</text>
+<text transform="translate(3740 6050) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#516374" font-size="218" text-anchor="middle">A01  Studio</text>
+<text transform="translate(9750 6940) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#516374" font-size="218" text-anchor="middle">A02  Meeting</text>
+<text transform="translate(9120 2850) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#516374" font-size="218" text-anchor="middle">A03  Pantry</text>
+</g>
+<g data-layer="E-POWER" stroke="#ce4c19"><path d="M550 7410L550 1700" stroke-width="48"/>
+<path d="M550 1700L2800 1700" stroke-width="48"/>
+<path d="M2800 1700L4600 1700" stroke-width="48"/>
+<path d="M550 7410L6800 7410" stroke-width="48"/>
+<path d="M6800 7410L8200 7410" stroke-width="48"/>
+</g>
+<g data-layer="P-WATER" stroke="#116dce"><path d="M8940 1120L10600 1120" stroke-width="48"/>
+<path d="M10600 1120L10600 1420" stroke-width="48"/>
+<path d="M10600 1420L10600 3120" stroke-width="48"/>
+</g>
+<g data-layer="P-DRAIN" stroke="#008378"><path d="M8940 1840L10100 1840" stroke-width="48"/>
+<path d="M10100 1840L10100 2060" stroke-width="48"/>
+<path d="M10100 2060L10100 3120" stroke-width="48"/>
+</g>
+<g data-layer="E-POWER-PT" stroke="#ce4c19"><g data-point="E01"><circle cx="550" cy="7410" r="116" fill="white" stroke-width="38"/>
+<path d="M519 7371L519 7449" stroke-width="22"/>
+<path d="M581 7371L581 7449" stroke-width="22"/>
+<text transform="translate(550 7116) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E01</text>
+</g><g data-point="E02"><circle cx="550" cy="1700" r="116" fill="white" stroke-width="38"/>
+<path d="M519 1661L519 1739" stroke-width="22"/>
+<path d="M581 1661L581 1739" stroke-width="22"/>
+<text transform="translate(550 1406) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E02</text>
+</g><g data-point="E03"><circle cx="2800" cy="1700" r="116" fill="white" stroke-width="38"/>
+<path d="M2769 1661L2769 1739" stroke-width="22"/>
+<path d="M2831 1661L2831 1739" stroke-width="22"/>
+<text transform="translate(2800 1406) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E03</text>
+</g><g data-point="E04"><circle cx="4600" cy="1700" r="116" fill="white" stroke-width="38"/>
+<path d="M4569 1661L4569 1739" stroke-width="22"/>
+<path d="M4631 1661L4631 1739" stroke-width="22"/>
+<text transform="translate(4600 1406) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E04</text>
+</g><g data-point="E05"><circle cx="6800" cy="7410" r="116" fill="white" stroke-width="38"/>
+<path d="M6769 7371L6769 7449" stroke-width="22"/>
+<path d="M6831 7371L6831 7449" stroke-width="22"/>
+<text transform="translate(6800 7116) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E05</text>
+</g><g data-point="E06"><circle cx="8200" cy="7410" r="116" fill="white" stroke-width="38"/>
+<path d="M8169 7371L8169 7449" stroke-width="22"/>
+<path d="M8231 7371L8231 7449" stroke-width="22"/>
+<text transform="translate(8200 7116) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#ce4c19" font-size="188" text-anchor="middle">E06</text>
+</g></g>
+<g data-layer="P-WATER-PT" stroke="#116dce"><g data-point="W01"><circle cx="8940" cy="1120" r="116" fill="white" stroke-width="38"/>
+<circle cx="8940" cy="1120" r="25" fill="white" stroke-width="30"/>
+<text transform="translate(8940 826) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#116dce" font-size="188" text-anchor="middle">W01</text>
+</g><g data-point="W02"><circle cx="10600" cy="1420" r="116" fill="white" stroke-width="38"/>
+<circle cx="10600" cy="1420" r="25" fill="white" stroke-width="30"/>
+<text transform="translate(10600 1126) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#116dce" font-size="188" text-anchor="middle">W02</text>
+</g><g data-point="W03"><circle cx="10600" cy="3120" r="116" fill="white" stroke-width="38"/>
+<circle cx="10600" cy="3120" r="25" fill="white" stroke-width="30"/>
+<text transform="translate(10600 2826) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#116dce" font-size="188" text-anchor="middle">W03</text>
+</g></g>
+<g data-layer="P-DRAIN-PT" stroke="#008378"><g data-point="D01"><circle cx="8940" cy="1840" r="116" fill="white" stroke-width="38"/>
+<path d="M8984 1796L8896 1884" stroke-width="23"/>
+<path d="M8896 1796L8984 1884" stroke-width="23"/>
+<text transform="translate(8940 1546) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#008378" font-size="188" text-anchor="middle">D01</text>
+</g><g data-point="D02"><circle cx="10100" cy="2060" r="116" fill="white" stroke-width="38"/>
+<path d="M10144 2016L10056 2104" stroke-width="23"/>
+<path d="M10056 2016L10144 2104" stroke-width="23"/>
+<text transform="translate(10100 1766) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#008378" font-size="188" text-anchor="middle">D02</text>
+</g><g data-point="D03"><circle cx="10100" cy="3120" r="116" fill="white" stroke-width="38"/>
+<path d="M10144 3076L10056 3164" stroke-width="23"/>
+<path d="M10056 3076L10144 3164" stroke-width="23"/>
+<text transform="translate(10100 2826) scale(1 -1)" dy=".35em" stroke="white" stroke-width="66" paint-order="stroke" fill="#008378" font-size="188" text-anchor="middle">D03</text>
+</g></g>
+</g></svg>

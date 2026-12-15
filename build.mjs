@@ -1,0 +1,22 @@
+import {readFileSync as read, writeFileSync as save, mkdirSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+
+process.chdir(fileURLToPath(new URL('.',import.meta.url)));
+execFileSync('cargo',['build','--lib','--offline','--locked','--release','--target','wasm32-unknown-unknown'],{stdio:'inherit'});
+for (const dir of ['dist','docs']) mkdirSync(dir,{recursive:true});
+const wasm = read('target/wasm32-unknown-unknown/release/nudgecad.wasm');
+save('dist/nudgecad.wasm',wasm);
+const source = file => read(file,'utf8').replaceAll('\r\n','\n');
+const demo = JSON.stringify(source('examples/office.plan')).replaceAll('<','\\u003c');
+const inline = file => source(file).replace(/^export function /gm,'function ');
+const core = [
+  inline('bridge.js'),inline('tools.js'),
+  "const draft = makeEngine(Uint8Array.from(atob('"+wasm.toString('base64')+"'),c=>c.charCodeAt(0)));",
+  'const {movePoint,schedule,inspectDxf} = makeTools(draft);',
+  'const sample = '+demo+';',
+  source('app.js')
+].join('\n');
+save('docs/index.html',source('web.html')
+  .replace('/*STYLES*/',()=>source('app.css'))
+  .replace('/*APP*/',()=>core));

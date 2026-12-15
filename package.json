@@ -1,0 +1,14 @@
+{
+  "name": "nudgecad",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Move a point. See what changes. Local 2D CAD for people and AI agents.",
+  "type": "module",
+  "bin": { "nudgecad": "./cli.mjs" },
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test.mjs",
+    "mcp": "node mcp.mjs"
+  }
+}

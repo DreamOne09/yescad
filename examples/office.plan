@@ -1,0 +1,59 @@
+# A-01 / Studio office / millimetres / origin at bottom left
+sheet 12000 8000
+wall 0 0 1250 0
+door 1250 0 1100 NE
+wall 2350 0 12000 0
+wall 12000 0 12000 8000
+wall 12000 8000 11100 8000
+wall 8300 8000 6800 8000
+wall 900 8000 0 8000
+wall 0 8000 0 5400
+wall 0 2600 0 0
+wall 7500 0 7500 700
+wall 7500 1700 7500 4400
+wall 7500 5400 7500 8000
+wall 7500 3800 12000 3800
+door 7500 700 1000 EN
+door 7500 4400 1000 EN
+window 900 8000 6800 8000
+window 8300 8000 11100 8000
+window 0 2600 0 5400
+
+# Space labels
+tag 3740 6050 A01 Studio
+tag 9750 6940 A02 Meeting
+tag 9120 2850 A03 Pantry
+desk 1400 4400 3190 5620
+desk 4320 4400 6110 5620
+desk 1400 2500 3190 3720
+desk 4320 2500 6110 3720
+desk 8500 5200 11000 6350
+box 11000 400 11600 3400
+box 11080 1000 11520 1690
+box 11080 1840 11520 2520
+box 8000 150 10000 680
+
+# Equipment / system X Y
+point E01 power 550 7410
+point E02 power 550 1700
+point E03 power 2800 1700
+point E04 power 4600 1700
+point E05 power 6800 7410
+point E06 power 8200 7410
+point W01 water 8940 1120
+point W02 water 10600 1420
+point W03 water 10600 3120
+point D01 drain 8940 1840
+point D02 drain 10100 2060
+point D03 drain 10100 3120
+
+# Links / start end first-axis
+link E01 E02 y
+link E02 E03 x
+link E03 E04 x
+link E01 E05 x
+link E05 E06 x
+link W01 W02 x
+link W02 W03 y
+link D01 D02 x
+link D02 D03 y
