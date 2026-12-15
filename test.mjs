@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import {draft,movePoint,sample,inspectDxf,schedule} from './engine.mjs';
+import {openSession} from './session.mjs';
 
 const base='sheet 6500 4500\npoint E01 power 300 300\npoint E02 power 800 700\n';
 const run=(args,input='')=>spawnSync(process.execPath,['cli.mjs',...args],{input,encoding:'utf8',cwd:new URL('.',import.meta.url)});
@@ -96,7 +97,7 @@ test('MCP initializes, lists tools, handles an edit, exports, measures and recov
   const output=index=>replies[index].result.content[0].text;
   assert.equal(replies.length,8);
   assert.equal(replies[0].result.protocolVersion,'2025-06-18');
-  assert.equal(replies[1].result.tools.length,3);
+  assert.equal(replies[1].result.tools.length,6);
   assert.equal(JSON.parse(output(2)).after.power,18610);
   assert.ok(replies[3].result.isError);
   assert.equal(output(4),draft(sample).dxf);
@@ -108,4 +109,49 @@ test('the offline playground contains the same example and engine as the CLI',()
   const html=readFileSync('docs/index.html','utf8');
   assert.ok(html.includes(readFileSync('dist/nudgecad.wasm').toString('base64')));
   assert.ok(html.includes(JSON.stringify(sample)));
+  assert.ok(html.includes(readFileSync('LICENSE','utf8').trim()));
+});
+
+test('live review keeps the baseline until accepted, rejects stale edits, and supports undo',async t=>{
+  const live=await openSession();
+  t.after(()=>live.close());
+  const url=new URL(live.url);
+  const path=url.origin+'/session';
+  const headers={Authorization:'Bearer '+url.hash.slice(1),Origin:url.origin,'Content-Type':'application/json'};
+  const post=async(action,base,source)=>fetch(path,{method:'POST',headers,body:JSON.stringify({action,base,source})});
+  assert.equal((await fetch(path)).status,403);
+  assert.equal((await fetch(path,{method:'POST',headers:{...headers,Origin:'https://example.org'}})).status,403);
+  const moves=[{id:'E03',dx:600,dy:0},{id:'E04',dx:600,dy:0},{id:'W03',dx:0,dy:-300}];
+  assert.throws(()=>live.propose(1,[...moves,{id:'MISSING',dx:10,dy:0}]),/Unknown/);
+  assert.equal(live.read().revision,1);
+  assert.deepEqual(live.propose(1,moves).delta,{power:600,water:-300,drain:0});
+  assert.equal(live.read().length.power,17410);
+  assert.equal((await post('accept',1)).status,409);
+  assert.equal((await post('edit',2,sample)).status,409);
+  assert.equal((await post('discard',2)).status,200);
+  assert.equal(live.read().length.power,17410);
+  assert.throws(()=>live.propose(1,moves),/Revision changed/);
+  live.propose(3,moves);
+  assert.equal((await post('accept',4)).status,200);
+  assert.deepEqual(live.read().length,{power:18010,water:3360,drain:2440});
+  assert.equal((await post('undo',5)).status,200);
+  assert.equal(live.read('plan').plan,sample);
+  assert.equal((await post('edit',6,'invalid')).status,409);
+  assert.equal(live.read().revision,6);
+});
+
+test('the MCP session exposes the accepted version and pending moves separately',()=>{
+  const moves=[{id:'E04',dx:1200,dy:0}];
+  const req=(name,args={})=>({method:'tools/call',params:{name,arguments:args}});
+  const input=[
+    {method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{}}},
+    req('open_workspace'),req('propose_edit',{moves,revision:1}),req('read_workspace')
+  ].map((r,id)=>JSON.stringify({jsonrpc:'2.0',id,...r})).join('\n')+'\n';
+  const result=run(['mcp'],input);
+  assert.equal(result.status,0);
+  const lines=result.stdout.trim().split('\n');
+  const unpack=n=>JSON.parse(JSON.parse(lines[n]).result.content[0].text);
+  assert.equal(unpack(2).after.power,18610);
+  assert.equal(unpack(3).length.power,17410);
+  assert.equal(unpack(3).pending.length,1);
 });

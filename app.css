@@ -63,6 +63,15 @@ form button,.nudge button,.download button{width:100%}
 .nudge p{margin:9px 0 15px;font-size:15px;white-space:pre-line}
 .nudge button{background:var(--lime);border-color:var(--lime);font-weight:700;color:var(--ink)}
 .nudge button:hover{background:#d6ff92}
+#tryReview{background:transparent;color:#fff;border-color:#789199;margin-top:9px}
+#tryReview:hover{border-color:var(--lime)}
+#review,#session{background:#e0f3d3;padding:14px 18px;overflow-wrap:anywhere}
+#review .line,#review .actions{flex-wrap:wrap}
+#review details{font-size:14px}
+#review summary{cursor:pointer}
+#review pre{max-height:160px;overflow:auto}
+#delta{font:600 14px/1.6 var(--mono);margin:8px 0;white-space:pre-wrap}
+#session{background:#e1e9ed;font-size:13px}
 footer{padding:14px 0 20px;flex-wrap:wrap}
 [hidden]{display:none!important}
 #error,#syntax{color:#8f2810;background:#fff3e9;padding:10px;font-weight:600}

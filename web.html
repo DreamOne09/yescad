@@ -1,5 +1,8 @@
 <!doctype html>
 <html lang="en">
+<!--
+/*LICENSE*/
+-->
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -22,7 +25,16 @@
       <button id="edit">Edit source</button><button id="export" class="dark">Export ↓</button>
     </div>
   </div>
+  <div id="session" hidden></div>
   <div id="error" role="alert" hidden></div>
+  <div id="review" hidden>
+    <div class="line">
+      <strong id="proposalTitle">Review changes</strong>
+      <div class="actions"><button id="before">Show original</button><button id="decline">Discard</button><button id="accept" class="dark">Apply changes</button></div>
+    </div>
+    <p id="delta" aria-live="polite"></p>
+    <details><summary id="count"></summary><pre id="moves"></pre></details>
+  </div>
   <div class="work">
     <div class="paper">
       <div class="line tools">
@@ -49,6 +61,7 @@
         <div class="kicker" id="changeTitle">TRY A NUDGE</div>
         <p id="notice" aria-live="polite"></p>
         <button id="change">Move E04 right 1.2 m →</button>
+        <button id="tryReview">Review a 3-point example</button>
       </section>
     </aside>
   </div>
@@ -82,7 +95,7 @@ node cli.mjs move example E04 1200 0</pre>
   "command":"node",
   "args":["/absolute/path/to/nudgecad/mcp.mjs"]
 }}}</pre>
-    <p>Replace the path with your local copy. Ask your agent to move E04 right by 1200 mm in the example with move_point and compare all three lengths.</p>
+    <p>Replace the path with your local copy. Ask your agent to use open_workspace, give you the private local link, then use propose_edit to move E03 and E04 right by 600 mm. Review and accept or discard the changes there. The link works while your agent keeps the server running.</p>
     <p>For the current drawing, copy the prompt below into an AI chat and paste the returned plan into Edit source. Only share plans you have permission to send.</p>
     <textarea id="prompt" readonly aria-label="AI prompt for current plan"></textarea>
     <button id="copy">Copy prompt with plan</button>

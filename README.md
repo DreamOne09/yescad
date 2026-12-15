@@ -1,12 +1,26 @@
 # NudgeCAD
 
-**Move a point. Measure the change.** A small, local 2D CAD tool for people and AI agents working on floor plans, power, water and drainage.
+**Ask your agent to edit the drawing. Review the result in your browser.** Local 2D CAD for floor plans, power, water and drainage. Built with Rust and WebAssembly. [MIT licensed](LICENSE).
 
 [**Open the playground →**](https://dreamone09.github.io/nudgecad/) · [Download the offline app](https://github.com/DreamOne09/nudgecad/releases/latest/download/NudgeCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
 
 [![Drag E04 right by 1.2 m and watch the power route grow while the water and drain totals stay fixed](examples/nudge.gif)](https://dreamone09.github.io/nudgecad/)
 
-Try dragging **E04** or press **Move E04 right 1.2 m**. The power route grows from **17.41 m to 18.61 m**. Water stays at 3.66 m and drainage at 2.44 m. Undo the edit or export a layered DXF to check the result in another tool.
+Try **Review a 3-point example** in the [playground](https://dreamone09.github.io/nudgecad/). Compare the original and proposed drawings, inspect the route deltas, then apply or discard all three changes. The public demo is scripted. A connected AI agent uses the same review flow through a private local session.
+
+## One request, three edits
+
+> Move E03 and E04 right by 600 mm. Lower W03 by 300 mm. Leave the drains alone and show me what changes before applying anything.
+
+![Live review showing the proposed positions and all three route deltas](examples/review.png)
+
+| System | Original | Proposed | Change |
+| --- | ---: | ---: | ---: |
+| Power | 17.41 m | 18.01 m | +0.60 m |
+| Water | 3.66 m | 3.36 m | −0.30 m |
+| Drain | 2.44 m | 2.44 m | 0 m |
+
+The agent proposes a list of moves. Only the browser reviewer can accept or discard them. The server refuses stale revisions and keeps the last 30 accepted drawings for undo. [How we measured this example](COMPARISON.md).
 
 ## Why a text file?
 
@@ -56,17 +70,24 @@ Use the local stdio MCP server with a compatible client. Replace the path with y
 }
 ```
 
-Try asking your agent
+After connecting, ask your agent
 
-> Move E04 1200 mm right in the NudgeCAD example. Report the length change for each system. Use the revised plan to produce an SVG and a route schedule.
+> Use open_workspace and give me the local link. In that workspace, propose moving E03 and E04 right by 600 mm and W03 down by 300 mm. Report all three length deltas. Wait for my review.
+
+Open the returned address on the same machine as the MCP server. Review the proposed drawing, or load your own .plan when no review is pending. Browser edits are visible to the agent. After approving, ask the agent to read the accepted revision and export its DXF or CSV.
 
 | Tool | What it returns |
 | --- | --- |
+| `open_workspace` | A private local review URL, drawing report and revision. Optionally initialize with a plan. |
+| `read_workspace` | Current accepted report and review status, or the plan, DXF, SVG or CSV. |
+| `propose_edit` | A reviewable batch of 1–64 moves. Supply `revision` and `moves` with id, dx and dy in mm. |
 | `draft_plan` | A report, editable plan, SVG, R12 DXF or CSV from plan text. Omit `source` to try the office. |
 | `move_point` | New plan, coordinates and length deltas. Try `{"id":"E04","dx":1200,"dy":0}`. |
 | `inspect_dxf` | Layer inventory and model-space LINE lengths from text DXF. |
 
-Calls are stateless. Pass `move_point`'s returned `plan` as the next call's `source`. The [agent guide](AGENTS.md) describes how to check an edit. The MCP server takes text, has no tool for accessing arbitrary files, and does not call a model. An external AI client may send your plan to its provider. Only share authorized drawings.
+The first three tools share one in-memory workspace per MCP process. The last three are stateless. The [agent guide](AGENTS.md) explains how to check an edit. The server does not call a language model or expose arbitrary file access. An external client may send your drawing to its provider. Only share authorized drawings.
+
+The local review server starts only on `open_workspace`, listens on 127.0.0.1 and shuts down with the process. Keep the whole URL private. Anyone with local access and this link can read or edit the session. Export a .plan before stopping the MCP server. The hosted playground runs independently and cannot connect to your private session.
 
 ## Scope
 
@@ -87,4 +108,4 @@ The build uses Rust stable and Node.js 20+. It produces `dist/nudgecad.wasm` and
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/nudgecad/issues) of a change you want to automate.
 
-Community v0.1.0 · Public preview. See [contribution notes](CONTRIBUTING.md).
+Community v0.2.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

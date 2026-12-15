@@ -3,7 +3,7 @@ import {readFileSync, writeFileSync} from 'node:fs';
 import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
 
 const usage = [
-  'NudgeCAD Community 0.1.0',
+  'NudgeCAD Community 0.2.0',
   '  nudgecad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  nudgecad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  nudgecad inspect <file.dxf | ->',

@@ -71,12 +71,14 @@ function render(id){
     $('notice').textContent=src===sample?'Shift E04 by 1.2 m. Watch the power route update.':'Drag a point or edit the source. Export the plan to keep your changes.';
   }
   $('change').hidden=src!==sample;
+  $('tryReview').hidden=src!==sample||Boolean(window.localWorkspace);
   ghost();
   filterLayers();
   error();
 }
 function commit(src,name,id,change){
   const doc=draft(src);
+  if(window.localWorkspace) return window.localWorkspace.edit(src,name,id,change);
   if(state){
     historyStack.push({src:state.src,name:state.name,id:selected?.id,change:state.change});
     if(historyStack.length>30) historyStack.shift();
@@ -102,6 +104,7 @@ $('coords').onsubmit=e=>{
 };
 $('change').onclick=()=>move(state.doc.report.points.find(p=>p.id==='E04'),5800,1700);
 $('undo').onclick=()=>{
+  if(window.localWorkspace)return window.localWorkspace.undo();
   if(!historyStack.length)return;
   const old=historyStack.pop();
   state={...old,doc:draft(old.src)};

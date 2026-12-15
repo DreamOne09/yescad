@@ -13,10 +13,11 @@ const inline = file => source(file).replace(/^export function /gm,'function ');
 const core = [
   inline('bridge.js'),inline('tools.js'),
   "const draft = makeEngine(Uint8Array.from(atob('"+wasm.toString('base64')+"'),c=>c.charCodeAt(0)));",
-  'const {movePoint,schedule,inspectDxf} = makeTools(draft);',
+  'const {movePoint,schedule,inspectDxf,batch} = makeTools(draft);',
   'const sample = '+demo+';',
-  source('app.js')
+  source('app.js'),source('review.js')
 ].join('\n');
 save('docs/index.html',source('web.html')
+  .replace('/*LICENSE*/',()=>source('LICENSE').trim())
   .replace('/*STYLES*/',()=>source('app.css'))
   .replace('/*APP*/',()=>core));

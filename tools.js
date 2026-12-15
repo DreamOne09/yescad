@@ -1,29 +1,8 @@
 // Operations shared by the local playground, CLI, and MCP server.
 export function makeTools(draft) {
   function movePoint(source, id, dx, dy) {
-    if (![dx,dy].every(v => Number.isSafeInteger(v) && Math.abs(v) <= 100000)) {
-      throw new Error('Use whole millimetres for dx and dy (up to 100000 in either direction)');
-    }
-    const before = draft(source).report;
-    const p = before.points.find(point => point.id === id);
-    if (!p) throw new Error('Unknown point ID');
-    const x = p.x + dx, y = p.y + dy;
-    if (x < 0 || y < 0 || x > before.width || y > before.height) {
-      throw new Error('Coordinate outside the sheet');
-    }
-    const rows = source.split('\n');
-    // Only replace two numeric fields. Keep comments, indentation, and CRLF.
-    rows[p.line-1] = rows[p.line-1].replace(
-      /^(\s*point\s+\S+\s+\S+\s+)\+?\d+(\s+)\+?\d+/,
-      (_,head,gap) => head+x+gap+y
-    );
-    const plan = rows.join('\n');
-    const after = draft(plan).report;
-    const delta = Object.fromEntries(Object.keys(before.length).map(
-      key => [key, after.length[key]-before.length[key]]
-    ));
-    return {plan, id, system:p.system, from:[p.x,p.y], to:[x,y], unit:'mm',
-      before:before.length, after:after.length, delta};
+    const {changes,...summary}=batch(source,[{id,dx,dy}]);
+    return {...summary,...changes[0]};
   }
 
   function schedule(report) {
@@ -85,5 +64,31 @@ export function makeTools(draft) {
     if(!sawEntities||!end||section||inSection) throw new Error('Expected a complete DXF with ENTITIES and EOF');
     return {unit:'drawing units',scope:'XY lengths of model-space LINE only. Symbols made of lines count too. Other entities are skipped.',layers:[...layers.values()]};
   }
-  return {movePoint,schedule,inspectDxf};
+  // Resolve all offsets against one revision and validate the final drawing.
+  // Moving adjacent points together may pass through a temporary collision.
+  function batch(source,moves){
+    if(!Array.isArray(moves)||moves.length<1||moves.length>64) throw new Error('Expected 1 to 64 moves');
+    const before=draft(source).report;
+    const lines=source.split('\n'), used=new Set();
+    const changes=moves.map(({id,dx,dy})=>{
+      if(used.has(id)) throw new Error('Only one move per point per proposal');
+      used.add(id);
+      if(![dx,dy].every(v=>Number.isSafeInteger(v)&&Math.abs(v)<=100000)||(!dx&&!dy))
+        throw new Error('Expected nonzero movement in whole millimetres');
+      const p=before.points.find(point=>point.id===id);
+      if(!p) throw new Error('Unknown point ID');
+      const x=p.x+dx,y=p.y+dy;
+      if(x<0||y<0||x>before.width||y>before.height) throw new Error('Coordinate outside the sheet');
+      lines[p.line-1]=lines[p.line-1].replace(
+        /^(\s*point\s+\S+\s+\S+\s+)\+?\d+(\s+)\+?\d+/,
+        (_,head,gap)=>head+x+gap+y
+      );
+      return {id,system:p.system,from:[p.x,p.y],to:[x,y]};
+    });
+    const plan=lines.join('\n');
+    const after=draft(plan).report;
+    const delta=Object.fromEntries(Object.keys(before.length).map(k=>[k,after.length[k]-before.length[k]]));
+    return {plan,changes,unit:'mm',before:before.length,after:after.length,delta};
+  }
+  return {movePoint,schedule,inspectDxf,batch};
 }

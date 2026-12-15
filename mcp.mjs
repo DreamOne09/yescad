@@ -1,5 +1,7 @@
 import {createInterface} from 'node:readline';
 import {draft,movePoint,sample,schedule,inspectDxf} from './engine.mjs';
+import {openSession} from './session.mjs';
+let live;
 
 const spec = [
   'UTF-8 plan. One statement per line, integer mm from bottom left. Start with sheet width height (1000..100000).',
@@ -11,6 +13,12 @@ const source={type:'string',maxLength:65536,description:spec};
 const offset={type:'integer',minimum:-100000,maximum:100000};
 const schema=(properties,required=[])=>({type:'object',properties,required,additionalProperties:false});
 const tools=[
+  {name:'open_workspace',description:'Start or reopen a private 127.0.0.1 browser review linked to this MCP process. Share the returned URL only with this user. Optional initial source, otherwise the example. Never replaces an existing plan.',
+    inputSchema:schema({source:{...source,description:'Optional initial .plan text for a new session only.'}})},
+  {name:'read_workspace',description:'Read the active accepted drawing, revision, pending moves and review outcome. Importing a plan in the local browser updates it here. Use report to get point coordinates and revision before proposing.',
+    inputSchema:schema({format:{type:'string',enum:['report','plan','svg','dxf','csv']}})},
+  {name:'propose_edit',description:'Preview up to 64 simultaneous point moves from the latest workspace revision. Use signed integer mm, right and up positive. The user must accept or discard in the local browser. Never describe pending changes as applied.',
+    inputSchema:schema({revision:{type:'integer',minimum:1,maximum:Number.MAX_SAFE_INTEGER},moves:{type:'array',minItems:1,maxItems:64,items:schema({id:{type:'string',pattern:'^[A-Za-z0-9_-]{1,12}$'},dx:offset,dy:offset},['id','dx','dy'])}},['revision','moves'])},
   {name:'draft_plan',description:'Validate, measure or render a 2D schematic. Request plan for editable text or report for route lengths in mm. No clearance or compliance checks.',
     inputSchema:schema({source,format:{type:'string',enum:['report','plan','svg','dxf','csv'],default:'report'}})},
   {name:'move_point',description:'Move one point by signed dx and dy in mm. Right and up are positive. Return revised plan, old and new lengths and delta for every system. Example: E04, 1200, 0.',
@@ -25,11 +33,21 @@ function validate(tool,args) {
   return Object.entries(args).every(([k,v])=>{
     if(!Object.hasOwn(properties,k))return false;
     const p=properties[k];
+    if(p.type==='array')return Array.isArray(v)&&v.length>=p.minItems&&v.length<=p.maxItems&&v.every(m=>validate({inputSchema:p.items},m));
     if(p.type==='integer') return Number.isInteger(v)&&v>=p.minimum&&v<=p.maximum;
     return typeof v==='string' && !(v.length>p.maxLength) && (!p.pattern||new RegExp(p.pattern).test(v)) && (!p.enum||p.enum.includes(v));
   });
 }
-function invoke(name,args) {
+async function invoke(name,args) {
+  if(name==='open_workspace'){
+    if(live&&args.source!==undefined)throw new Error('Workspace already open. Omit source to reconnect.');
+    live??=await openSession(args.source);
+    return {url:live.url,...live.read()};
+  }
+  if(name==='read_workspace'||name==='propose_edit'){
+    if(!live)throw new Error('Call open_workspace first');
+    return name==='read_workspace'?live.read(args.format):live.propose(args.revision,args.moves);
+  }
   if(name==='inspect_dxf') return inspectDxf(args.text);
   const plan=args.source??sample;
   if(name==='move_point') return movePoint(plan,args.id,args.dx,args.dy);
@@ -42,7 +60,7 @@ function invoke(name,args) {
 let initialized=false;
 function reply(id,body){console.log(JSON.stringify({jsonrpc:'2.0',id,...body}))}
 function fail(id,code,message){reply(id,{error:{code,message}})}
-function handle(req){
+async function handle(req){
   if(!req||req.jsonrpc!=='2.0'||typeof req.method!=='string')return fail(null,-32600,'Invalid Request');
   const {id,method,params}=req;
   if(id===undefined)return;
@@ -50,7 +68,7 @@ function handle(req){
   if(method==='ping')return reply(id,{result:{}});
   if(method==='initialize'){
     initialized=true;
-    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'nudgecad',version:'0.1.0'}}});
+    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'nudgecad',version:'0.2.0'}}});
   }
   if(!initialized)return fail(id,-32002,'Initialize first');
   if(method==='tools/list')return reply(id,{result:{tools}});
@@ -59,7 +77,7 @@ function handle(req){
   const args=params?.arguments===undefined?{}:params.arguments;
   if(!validate(tool,args)) return fail(id,-32602,'Invalid tool name or arguments');
   try{
-    const result=invoke(tool.name,args);
+    const result=await invoke(tool.name,args);
     const text=typeof result==='string'?result:JSON.stringify(result);
     reply(id,{result:{content:[{type:'text',text}]}});
   }catch(e){
@@ -69,5 +87,6 @@ function handle(req){
 for await (const line of createInterface({input:process.stdin,crlfDelay:Infinity})){
   let req;
   try{req=JSON.parse(line)}catch{fail(null,-32700,'Parse error');continue}
-  handle(req);
+  await handle(req);
 }
+live?.close();
