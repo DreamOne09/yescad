@@ -1,14 +1,22 @@
 # NudgeCAD
 
-**Ask your agent to edit the drawing. Review the result in your browser.** Local 2D CAD for floor plans, power, water and drainage. Built with Rust and WebAssembly. [MIT licensed](LICENSE).
+**Give your agent a brief. Get a drawing set.** NudgeCAD creates a PDF, layered DXF and schedules for a floor plan in one local operation. Built with Rust and WebAssembly. [MIT licensed](LICENSE).
 
 [**Open the playground →**](https://dreamone09.github.io/nudgecad/) · [Download the offline app](https://github.com/DreamOne09/nudgecad/releases/latest/download/NudgeCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
 
-[![Drag E04 right by 1.2 m and watch the power route grow while the water and drain totals stay fixed](examples/nudge.gif)](https://dreamone09.github.io/nudgecad/)
+> Finish a concept plan for a 12-person office. Include a meeting room, a pantry and power at every desk. Give me the PDF and editable files for my client.
+
+[![12 workstations with individual power points, a meeting room, a pantry and route lengths on a single A3 sheet](examples/office-sheet.png)](examples/office-sheet.pdf)
+
+[View the A3 PDF](examples/office-sheet.pdf) · [Download the eight-file example](https://github.com/DreamOne09/nudgecad/releases/download/v0.3.0/Office-12.zip)
+
+Try **Create drawing set** in the [playground](https://dreamone09.github.io/nudgecad/). The offline template reads a desk count and optional dimensions from an English or Traditional Chinese office brief. It uses a rectangular footprint, one meeting room, one pantry and a power point at every workstation. No model is running on the website. For other room types, special constraints or an existing plan, use a connected agent.
+
+The **complete_project** tool gives the agent paths to a PDF and ZIP, along with a summary to check. In the archive you get the A3 overview, editable .plan, DXF, SVG, a route CSV, a point CSV, JSON and notes. It checks the DXF path lengths against the Rust report before saving. The example assumes 12 × 8 m. It is a schematic for review, not an approved installation design.
 
 Try **Review a 3-point example** in the [playground](https://dreamone09.github.io/nudgecad/). Compare the original and proposed drawings, inspect the route deltas, then apply or discard all three changes. The public demo is scripted. A connected AI agent uses the same review flow through a private local session.
 
-## One request, three edits
+## Revising an existing drawing
 
 > Move E03 and E04 right by 600 mm. Lower W03 by 300 mm. Leave the drains alone and show me what changes before applying anything.
 
@@ -43,6 +51,8 @@ cd nudgecad
 node cli.mjs move example E04 1200 0
 node cli.mjs examples/office.plan report
 node cli.mjs inspect examples/revision.dxf
+node cli.mjs deliver "Finish a 12-person office layout with one meeting room and a pantry"
+node cli.mjs deliver "Prepare a client drawing set" examples/office.plan
 ```
 
 The first command after `cd` returns the edited plan and a machine-readable change summary in millimetres. To save revised files in a POSIX shell or PowerShell 7.4+ run
@@ -70,7 +80,7 @@ Use the local stdio MCP server with a compatible client. Replace the path with y
 }
 ```
 
-After connecting, ask your agent
+After connecting, ask for the finished drawing in your own words. The agent can use the office template or write a custom plan and pass it as `source`. No browser review is required to create new files. For an interactive revision, try
 
 > Use open_workspace and give me the local link. In that workspace, propose moving E03 and E04 right by 600 mm and W03 down by 300 mm. Report all three length deltas. Wait for my review.
 
@@ -78,6 +88,7 @@ Open the returned address on the same machine as the MCP server. Review the prop
 
 | Tool | What it returns |
 | --- | --- |
+| `complete_project` | Pass a brief to generate the office template, add custom `source`, or provide an accepted `workspaceRevision`. Returns local paths to the PDF, ZIP and individual files. |
 | `open_workspace` | A private local review URL, drawing report and revision. Optionally initialize with a plan. |
 | `read_workspace` | Current accepted report and review status, or the plan, DXF, SVG or CSV. |
 | `propose_edit` | A reviewable batch of 1–64 moves. Supply `revision` and `moves` with id, dx and dy in mm. |
@@ -85,7 +96,9 @@ Open the returned address on the same machine as the MCP server. Review the prop
 | `move_point` | New plan, coordinates and length deltas. Try `{"id":"E04","dx":1200,"dy":0}`. |
 | `inspect_dxf` | Layer inventory and model-space LINE lengths from text DXF. |
 
-The first three tools share one in-memory workspace per MCP process. The last three are stateless. The [agent guide](AGENTS.md) explains how to check an edit. The server does not call a language model or expose arbitrary file access. An external client may send your drawing to its provider. Only share authorized drawings.
+The three workspace tools share one in-memory drawing per MCP process. The [agent guide](AGENTS.md) explains how to check the result. The server does not call a language model. An external client may send your drawing to its provider. Only share authorized drawings.
+
+Each delivery writes a fresh folder under the system temp directory. Save your copy before cleanup, or set `NUDGECAD_OUTPUT_DIR` in the host environment to an existing private directory. The agent cannot specify a destination path through the tool. Nothing is sent to a customer automatically.
 
 The local review server starts only on `open_workspace`, listens on 127.0.0.1 and shuts down with the process. Keep the whole URL private. Anyone with local access and this link can read or edit the session. Export a .plan before stopping the MCP server. The hosted playground runs independently and cannot connect to your private session.
 
@@ -108,4 +121,4 @@ The build uses Rust stable and Node.js 20+. It produces `dist/nudgecad.wasm` and
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/nudgecad/issues) of a change you want to automate.
 
-Community v0.2.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.3.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

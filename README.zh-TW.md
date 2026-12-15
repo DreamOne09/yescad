@@ -2,6 +2,12 @@
 
 [線上試用](https://dreamone09.github.io/nudgecad/) · [下載離線版](https://github.com/DreamOne09/nudgecad/releases/latest/download/NudgeCAD.html) · [英文文件與 AI 連線設定](README.md)
 
+> 幫我做好 12 人辦公室的水電配置概念圖，要有會議室、茶水間，每桌一個電力點。把 PDF 和可編輯檔打包給我。
+
+網頁的 **Create drawing set** 會直接下載 8 份檔案，包含 A3 圖面、可編輯原稿、DXF、SVG、路徑與點位 CSV、JSON 及說明。離線範本只讀取辦公室人數與尺寸，例如「12 人辦公室，14 × 9 公尺」，固定配置一間會議室與茶水間。其他需求可由 AI 依照委託撰寫圖面，再呼叫 `complete_project` 交付檔案。預設輸出到本機暫存資料夾，請另存成品。工具不會代寄給客戶。
+
+[查看 PDF 成品](examples/office-sheet.pdf) · [下載範例交付包](https://github.com/DreamOne09/nudgecad/releases/download/v0.3.0/Office-12.zip)
+
 按 **Review a 3-point example**，可以試用一次修改三個點位的審圖流程。按 **Show original** 比對原圖，再選 **Apply changes** 套用，或選 **Discard** 退回。公開網頁使用預設示範，實際 AI 連動需在本機設定 MCP。
 
 | 操作 | 功能 |

@@ -1,18 +1,24 @@
 #!/usr/bin/env node
 import {readFileSync, writeFileSync} from 'node:fs';
 import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
+import {completeProject} from './complete.mjs';
 
 const usage = [
-  'NudgeCAD Community 0.2.0',
+  'NudgeCAD Community 0.3.0',
   '  nudgecad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  nudgecad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  nudgecad inspect <file.dxf | ->',
+  '  nudgecad deliver "Finish a 12-person office with a meeting room and pantry" [custom.plan]',
   '  nudgecad mcp',
   'Read stdin with -. Results go to stdout. Use signed integers in mm.'
 ].join('\n');
 const args=process.argv.slice(2);
 const load=path=>path==='example'?sample:readFileSync(path==='-'?0:path,'utf8');
 function run(){
+  if(args[0]==='deliver'){
+    if(args.length<2||args.length>3)throw new Error(usage);
+    return completeProject(args[1],args[2]===undefined?undefined:load(args[2]));
+  }
   if(args[0]==='inspect' && args.length===2) return inspectDxf(load(args[1]));
   const moving=args[0]==='move';
   if(moving) args.shift();

@@ -94,6 +94,14 @@ impl Drawing {
             self.line(1, a, b, 108)
         }
     }
+    pub fn seat(&mut self, (x, y): Pos, (u, v): Pos) {
+        let d = (v - y) / 3;
+        let radius = d.min((u - x) / 2).min(218);
+        self.rect(0, (x, y + d), (u, v), 24);
+        if radius > 0 {
+            self.circle(0, ((x + u) / 2, y + radius), radius, 22);
+        }
+    }
     pub fn furniture(&mut self, (x, y): Pos, (u, v): Pos, desk: bool) {
         self.rect(0, (x, y), (u, v), 24);
         if desk {

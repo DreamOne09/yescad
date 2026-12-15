@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
-import {draft,movePoint,sample,inspectDxf,schedule} from './engine.mjs';
+import {draft,movePoint,sample,inspectDxf,schedule,deliver} from './engine.mjs';
 import {openSession} from './session.mjs';
 
 const base='sheet 6500 4500\npoint E01 power 300 300\npoint E02 power 800 700\n';
@@ -97,7 +97,7 @@ test('MCP initializes, lists tools, handles an edit, exports, measures and recov
   const output=index=>replies[index].result.content[0].text;
   assert.equal(replies.length,8);
   assert.equal(replies[0].result.protocolVersion,'2025-06-18');
-  assert.equal(replies[1].result.tools.length,6);
+  assert.equal(replies[1].result.tools.length,7);
   assert.equal(JSON.parse(output(2)).after.power,18610);
   assert.ok(replies[3].result.isError);
   assert.equal(output(4),draft(sample).dxf);
@@ -154,4 +154,50 @@ test('the MCP session exposes the accepted version and pending moves separately'
   assert.equal(unpack(2).after.power,18610);
   assert.equal(unpack(3).length.power,17410);
   assert.equal(unpack(3).pending.length,1);
+});
+
+test('a plain office brief produces a complete, internally consistent package',()=>{
+  const en=deliver('Draft a 12-person office with a meeting room and pantry');
+  const zh=deliver('幫我完成 12 人辦公室水電概念圖，含會議室和茶水間');
+  assert.deepEqual(en.archive,zh.archive);
+  assert.equal(en.archive[0],80);
+  assert.equal(en.archive[1],75);
+  assert.equal(Object.keys(en.files).length,8);
+  assert.match(en.files['NOTES.txt'],/Assumed footprint/);
+  assert.match(new TextDecoder().decode(en.files['overview.pdf']),/^%PDF-1.4/);
+  assert.deepEqual(en.summary.isolated,[]);
+  const report=JSON.parse(en.files['report.json']);
+  assert.equal(report.points.filter(p=>p.id.startsWith('S')).length,12);
+  assert.equal(report.links,en.files['routes.csv'].trim().split('\n').length-1);
+  assert.deepEqual(report.length,{power:35803,water:2850,drain:2160});
+});
+test('office geometry follows seat count and explicit dimensions',()=>{
+  for(const n of [1,3,6,11,17,26,40]){
+    const d=deliver('An office with '+n+' workstations');
+    assert.equal(d.files['drawing.plan'].match(/^seat /gm).length,n);
+    assert.deepEqual(d.summary.isolated,[]);
+  }
+  const custom=deliver('設計一間 14 × 9 公尺的辦公室，容納 16 人');
+  assert.equal(custom.summary.workstations,16);
+  assert.equal(custom.summary.width,14000);
+  assert.equal(custom.summary.height,9000);
+  assert.match(custom.files['NOTES.txt'],/Requested footprint/);
+});
+test('unsupported requests require an agent-supplied plan',()=>{
+  for(const text of ['house','office without a pantry','office for 41 people','12-person office 4 x 5 m','兩間會議室的辦公室'])assert.throws(()=>deliver(text));
+  const custom=deliver('Package the gallery',base);
+  assert.equal(custom.files['drawing.plan'],base);
+  assert.deepEqual(custom.summary.isolated,['E01','E02']);
+});
+test('MCP returns real local files in one tool call',()=>{
+  const req=[
+    {method:'initialize',params:{protocolVersion:'2025-06-18',capabilities:{}}},
+    {method:'tools/call',params:{name:'complete_project',arguments:{brief:'Design a 6-desk office'}}}
+  ].map((r,id)=>JSON.stringify({jsonrpc:'2.0',id,...r})).join('\n')+'\n';
+  const proc=run(['mcp'],req);
+  assert.equal(proc.status,0);
+  const result=JSON.parse(JSON.parse(proc.stdout.trim().split('\n')[1]).result.content[0].text);
+  assert.equal(result.summary.workstations,6);
+  assert.ok(readFileSync(result.files['overview.pdf']).length>1000);
+  assert.deepEqual(readFileSync(result.files['NudgeCAD.zip']),Buffer.from(deliver('6-desk office').archive));
 });

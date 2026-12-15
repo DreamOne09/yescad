@@ -64,7 +64,7 @@ impl<'a> Sheet<'a> {
                 self.size = (w, h);
                 self.items = Drawing::new(w, h);
             }
-            [kind @ ("wall" | "window" | "box" | "desk"), x, y, u, v] => {
+            [kind @ ("wall" | "window" | "box" | "desk" | "seat"), x, y, u, v] => {
                 let a = pos(x, y)?;
                 let b = pos(u, v)?;
                 if kind == "wall" || kind == "window" {
@@ -78,7 +78,11 @@ impl<'a> Sheet<'a> {
                     if a.0 >= b.0 || a.1 >= b.1 {
                         return Err("Expected bottom left followed by top right");
                     }
-                    self.items.furniture(a, b, kind == "desk")
+                    if kind == "seat" {
+                        self.items.seat(a, b);
+                    } else {
+                        self.items.furniture(a, b, kind == "desk")
+                    }
                 }
             }
             ["door", x, y, r, orientation] => {

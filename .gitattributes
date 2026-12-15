@@ -1,6 +1,7 @@
 * text=auto eol=lf
 *.wasm binary
 *.png binary
+*.pdf binary
 *.gif binary
 *.dxf -text
 docs/index.html linguist-generated=true
