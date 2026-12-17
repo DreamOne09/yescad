@@ -41,7 +41,18 @@ body.dxfMode .mainbar,body.dxfMode .work,body.dxfMode #error{display:none}
 #dxUnit,#dxStats{font:13px var(--mono)}
 #dxUnitLabel{display:flex;justify-content:space-between;align-items:center;gap:5px}
 #dxAsk{font-size:17px;font-weight:700;letter-spacing:-.03em}
-#dxRequest{border:1px solid #aababc;background:#fafcfc;color:inherit;font:16px/1.4 Arial,sans-serif;height:134px;white-space:pre-wrap;padding:10px;resize:vertical}
+#dxRequest{border:1px solid #aababc;background:#fafcfc;color:inherit;font:16px/1.4 Arial,sans-serif;height:94px;white-space:pre-wrap;padding:10px;resize:vertical}
+#dxRequest:focus{outline:2px solid #18795a;outline-offset:2px}
+#dxHistory:empty{display:none}
+#dxHistory{display:grid;list-style:none;margin:0;padding:0;gap:6px;max-height:148px;overflow:auto}
+#dxHistory li{padding:9px 10px;border-left:3px solid #a8b8bd;background:#f2f5f5;font-size:14px}
+#dxHistory li:last-child{background:#ebf7ef;border-color:#158164}
+#dxHistory strong{font:600 12px var(--mono);color:#106454;margin-right:8px}
+#dxNext{align-self:flex-start;color:#126448;border-color:#89b9a7;background:#f6fcf9;text-align:left;font-size:14px}
+#dxNext:hover{background:#e5f7e9}
+#dxWire{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--edge);padding:13px 16px;background:#f0faf5;color:#145c4d;font-size:14px}
+#dxWire strong{font:600 14px var(--mono)}
+#dxWire[data-alert=true]{background:#fff6e9;color:#803611}
 #dxHelp,#dxPrivacy,#dxCaution{color:var(--muted)}
 #dxSend{width:100%;background:var(--lime);margin-bottom:8px}
 .dxActions,#dxTabs{display:flex;gap:6px;flex-wrap:wrap}
@@ -57,6 +68,9 @@ body.dxfMode .mainbar,body.dxfMode .work,body.dxfMode #error{display:none}
 .dxSheet{display:flex;flex-direction:column}
 .dxTools,.dxBottom{padding:13px 16px;flex-wrap:wrap}
 .dxTools{border-bottom:1px solid var(--edge)}
+#dxZoom{margin-right:auto;color:#126448}
+#dxZoom[aria-pressed=true]{background:#e4f6ed}
+.dxTools{gap:8px}
 #dxTabs [aria-pressed=true]{background:#c3fa63;border-color:#a7cc75;color:var(--ink)}
 #dxPlot{display:grid;place-items:center;min-height:350px;flex:1;min-width:0;grid-template-columns:100%;color:var(--muted);padding:8px;text-align:center}
 #dxPlot svg{width:100%;max-height:64dvh}

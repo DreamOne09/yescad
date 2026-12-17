@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Drop an existing DXF, describe a change and compare revisions. Download the revised CAD file, original, A3 review PDF and changes.">
+<meta name="description" content="Revise a DXF with your AI agent. Move an outlet and watch its connected wiring follow. Compare each revision and download the drawing set.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>YesCAD · From brief to drawing set</title>
 <style>/*STYLES*/</style>
@@ -33,8 +33,10 @@
         <label id="dxUnitLabel" hidden><span id="dxUnitTitle"></span>
           <select id="dxUnits"><option value="">—</option><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select>
         </label>
+        <ol id="dxHistory" aria-label="Drawing revisions" aria-live="polite"></ol>
         <label for="dxRequest" id="dxAsk"></label>
-        <textarea id="dxRequest" maxlength="3000" rows="4"></textarea>
+        <textarea id="dxRequest" maxlength="3000" rows="3"></textarea>
+        <button id="dxNext" hidden></button>
         <p id="dxHelp"></p>
         <div id="dxPrivate" hidden><button id="dxSend"></button><p id="dxPrivacy"></p></div>
         <div class="dxActions"><button id="dxRun"></button><button id="dxZip" class="dark"></button></div>
@@ -47,8 +49,9 @@
       <div class="dxSheet">
         <div class="line dxTools"><div id="dxTabs" role="group" aria-label="Drawing comparison">
           <button data-plot="original.svg"></button><button data-plot="changes.svg"></button><button data-plot="drawing.svg"></button>
-        </div><span class="kicker" id="dxCount"></span></div>
+        </div><button id="dxZoom" aria-pressed="false" hidden></button><span class="kicker" id="dxCount"></span></div>
         <div id="dxPlot"></div>
+        <div id="dxWire" hidden></div>
         <div class="line dxBottom"><span id="dxCaution"></span>
           <div class="dxActions"><button id="dxCAD">DXF ↓</button><button id="dxPDF">A3 PDF ↓</button></div>
         </div>
@@ -157,7 +160,7 @@
     </div>
   </div>
   <div id="ai" hidden>
-    <p id="agentDXF" hidden>Attach the original DXF in your AI client. Ask your connected agent to read it with read_dxf, interpret your instructions and return the revised DXF and PDF using revise_dxf. If the client cannot pass attachments, ask it to open a private workspace and share the file there.</p>
+    <p id="agentDXF" hidden>Attach the DXF once in your connected AI client or share it from a private workspace. Ask for the revision and continue in the same chat. Each successful turn returns a new drawing. Check matched wire endpoints, diagonals and any missing connections.</p>
     <div id="agentPlan">
     <p>Ask your connected agent to finish the drawings and return the PDF and ZIP. It can interpret your brief, prepare a custom plan or make a revised copy. This site runs local templates only. To try them in a terminal, use Node.js 20+.</p>
     <pre>git clone https://github.com/DreamOne09/yescad.git

@@ -13,6 +13,8 @@ export function makeEngine(binary) {
     if(out.length!==3) throw new Error(out[0]);
     return {report:JSON.parse(out[0]),svg:out[1],dxf:out[2]};
   }
+  draft.wireBend=core.wire_bend;
+  draft.wireLength=core.wire_length;
   draft.patchDXF=(source,edits)=>{
     const bytes=encoder.encode(source);
     const instructions=encoder.encode(edits.map(({line,op,value})=>[line,op,value].join('\t')).join('\n'));

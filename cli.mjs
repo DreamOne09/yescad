@@ -5,7 +5,7 @@ import {completeProject,saveDelivery} from './complete.mjs';
 import {decodeDXF,readDXF,dxfInventory,reviseDXF} from './engine.mjs';
 
 const usage = [
-  'YesCAD Community 0.6.0',
+  'YesCAD Community 0.7.0',
   '  yescad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  yescad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  yescad inspect <file.dxf | ->',

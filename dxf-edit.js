@@ -1,12 +1,18 @@
 import {readDXF,dxfCoords,dxfLabel,dxfValue} from './dxf-reader.js';
+import {dxfOutlet,followWires,verifyWires} from './wiring.js';
 
 function exactlyOne(items,name){
   if(items.length!==1)throw new Error(items.length?'Multiple matches for '+name+'. Specify the location or label.':'No exact match for '+name+'.');
   return items[0];
 }
 function dxfClean(s){return s.trim().replace(/^["“「](.*)["”」]$/u,'$1').trim()}
-function dxfTargets(doc,phrase){
+function dxfTargets(doc,phrase,focus){
   const target=dxfClean(phrase.replace(/^(?:the\s+|把|將)/i,''));
+  if(/^(?:it|that one|same outlet|that outlet|它|剛剛那個|剛才那個|那個|那個插座|剛剛那個插座|剛才那個插座)$/i.test(target)){
+    const last=doc.entities.find(e=>e.ref===focus);
+    if(!last||(/outlet|插座/i.test(target)&&!dxfOutlet(last)))throw new Error('No single previous target. Name the outlet or object.');
+    return [last];
+  }
   const location=target.match(/^(?:(rightmost|leftmost|topmost|bottommost|all)\s+|(最右|最左|最上|最下|所有|全部)(?:邊|側|方)?(?:的)?)?(?:(?:power |electrical )?(?:outlets?|sockets?)|(?:電源)?插座)$/i);
   const eq=s=>s.trim().toLowerCase()===target.toLowerCase();
   if(!location){
@@ -16,7 +22,7 @@ function dxfTargets(doc,phrase){
     if(literal)return [exactlyOne(doc.entities.filter(e=>['TEXT','MTEXT'].includes(e.type)&&dxfLabel(e)===dxfClean(literal[1])),target)];
     throw new Error('Could not identify “'+target.slice(0,60)+'”. Use an exact block label or ask a connected agent.');
   }
-  const hits=doc.entities.filter(e=>e.type==='INSERT'&&/(?:^|[^a-z])(?:sockets?|outlets?|receptacles?)(?:[^a-z]|$)|插座/i.test(e.name));
+  const hits=doc.entities.filter(dxfOutlet);
   const pick=(location[1]??location[2]??'').toLowerCase();
   if(!pick||!hits.length)return [exactlyOne(hits,target)];
   if(hits.some(e=>!e.coords))throw new Error('A matching outlet cannot be located reliably.');
@@ -28,10 +34,13 @@ function dxfTargets(doc,phrase){
 
 // Restricted local grammar. A connected agent can resolve arbitrary wording
 // against the paginated model inventory and send its own checked object list.
-export function dxfIntent(doc,brief){
+export function dxfIntent(doc,brief,focus){
   const parts=brief.trim().replace(/[。.]$/,'').split(/\s*(?:[;,；，]|\s+and\s+(?=move|shift|rename|change)|並(?:且)?(?=將|把|移))\s*/i);
   return parts.flatMap(raw=>{
-    const s=raw.trim().replace(/^(?:please\s+|and\s+|請|幫我|請幫我|再)/i,'').trim();
+    const s=raw.trim().replace(/^(?:please\s+|and\s+|請幫我|請|幫我|再)/i,'').trim()
+      .replace(/^(?=往|向)/,'它').replace(/再(?=往|向)/,'')
+      .replace(/^(move|shift) it (?:another )?/i,'move it ').replace(/^(up|down|left|right)\s+/i,'move it $1 ')
+      .replace(/^(move it (?:up|down|left|right)) another /i,'$1 ');
     const rename=s.match(/^(?:rename|change)\s+(?:the\s+)?(?:text\s+)?(.+?)\s+to\s+(.+)$/i)||
       s.match(/^(?:把|將)?\s*(?:文字)?\s*(.+?)\s*(?:改名為|改為|改成|更名為)\s*(.+)$/);
     if(rename){
@@ -49,12 +58,12 @@ export function dxfIntent(doc,brief){
     const n=+distance*({mm:1,cm:10,m:1000,毫米:1,公釐:1,公分:10,公尺:1000,米:1000})[unit.toLowerCase()];
     if(Math.abs(n-Math.round(n))>1e-7)throw new Error('Use whole millimetres.');
     const delta=Math.round(n)*(/left|down|左|下/i.test(direction)?-1:1);
-    return dxfTargets(doc,target).map(e=>({ref:e.ref,...(/left|right|左|右/i.test(direction)?{dxMm:delta}:{dyMm:delta})}));
+    return dxfTargets(doc,target,focus).map(e=>({ref:e.ref,...(/left|right|左|右/i.test(direction)?{dxMm:delta}:{dyMm:delta})}));
   });
 }
-export function editDXF(draft,doc,brief,edits){
+export function editDXF(draft,doc,brief,edits,focus){
   if(typeof brief!=='string'||!brief.trim()||brief.length>3000)throw new Error('Describe the change in 1–3000 characters.');
-  const requests=edits??dxfIntent(doc,brief);
+  const requests=edits??dxfIntent(doc,brief,focus);
   if(!Array.isArray(requests)||!requests.length||requests.length>128)throw new Error('Supply 1–128 edits.');
   const patches=[],changes=[],seen=new Set();
   const entities=new Map(doc.entities.map(e=>[e.ref,e]));
@@ -95,8 +104,10 @@ export function editDXF(draft,doc,brief,edits){
     }
     changes.push(change);
   }
+  const {wires,unmatched}=followWires(draft,doc,changes,patches);
   const text=draft.patchDXF(doc.text,patches);
   const updated=readDXF(text,doc.unit??undefined);
+  verifyWires(updated,wires);
   const before=doc.text.split('\n'),after=text.split('\n');
   const expected=new Map(patches.map(p=>[p.line,p]));
   if(before.length!==after.length||updated.entities.length!==doc.entities.length)throw new Error('Unexpected DXF structure change.');
@@ -112,5 +123,5 @@ export function editDXF(draft,doc,brief,edits){
     c.to=[p.x,p.y];
     if(c.label!==undefined&&dxfValue(e,1)!==c.label)throw new Error('Text verification failed.');
   }
-  return {updated,changes,changedFields:patches.length};
+  return {updated,changes,changedFields:patches.length,wires,unmatched};
 }

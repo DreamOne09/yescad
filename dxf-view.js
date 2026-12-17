@@ -79,6 +79,7 @@ function dxfFit(sets){
   return ([x,y])=>[+(550+(x-(l+r)/2)*scale).toFixed(3),+(316-(y-(t+b)/2)*scale).toFixed(3),scale];
 }
 function dxfPaint(layer){
+  if(/^(?:E-)?(?:WIRE|CIRCUIT|WIRING|配線)/i.test(layer))return ['#9a5ba8',2];
   if(/^(E-|ELEC)|POWER|OUTLET|SOCKET/i.test(layer))return ['#bd471a',1.8];
   if(/WALL|STRUCT/i.test(layer))return ['#122631',3.4];
   if(/HVAC|WATER|GLAZ|PLUMB/i.test(layer))return ['#107d86',1.5];
@@ -133,6 +134,16 @@ export function dxfSheets(doc,updated,changes){
   const original=dxfRender(base,fit),final=dxfRender(next,fit);
   const marked=dxfRender(next,fit,new Set(changes.map(c=>c.ref)),base);
   if(changes.some(c=>!marked.regions.has(c.ref)))throw new Error('One edited object could not be drawn in the review. No files written.');
+  // Use the same frame for each tab. Centre on the user-selected symbols,
+  // even if the attached wire reaches across the entire floor.
+  let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
+  for(const c of changes)if(c.from){
+    const [a,b,u,v]=marked.regions.get(c.ref),[x,y]=fit(c.from);
+    x1=Math.min(x1,a,x);y1=Math.min(y1,b,y);
+    x2=Math.max(x2,u,x);y2=Math.max(y2,v,y);
+  }
+  const w=Math.min(1100,Math.max(176,x2-x1+90,(y2-y1+65)*1100/632)),h=w*632/1100;
+  const detail=[Math.min(1100-w,Math.max(0,(x1+x2-w)/2)),Math.min(632-h,Math.max(0,(y1+y2-h)/2)),w,h];
   const count=Object.values(next.skipped).reduce((a,b)=>a+b,0);
   const text=(x,y,t,size=12,font='R')=>'BT /'+font+' '+size+' Tf '+x+' '+y+' Td ('+t+') Tj ET';
   const ops=['0.07 0.15 0.19 rg 0 756 1191 86 re f','0.77 0.98 0.38 rg',
@@ -141,5 +152,5 @@ export function dxfSheets(doc,updated,changes){
     '0.85 0.89 0.88 RG 1 w 45 92 m 1146 92 l S','0.07 0.15 0.19 rg',
     text(46,65,changes.length+' edited object'+(changes.length===1?'':'s')+'    /    '+doc.entities.length+' source objects    /    Units: '+(doc.unit||'unknown')+'    /    '+count+' plot omission'+(count===1?'':'s'),14,'B'),
     text(46,38,'Partial review only. Check the revised DXF for original layers, plot styles, unsupported objects and dimensions. Not for construction.',12)];
-  return {original:original.svg,final:final.svg,marked:marked.svg,skipped:next.skipped,pdf:vectorPDF(ops,true)};
+  return {original:original.svg,final:final.svg,marked:marked.svg,skipped:next.skipped,detail,pdf:vectorPDF(ops,true)};
 }

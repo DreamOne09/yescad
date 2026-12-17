@@ -121,9 +121,9 @@ function connect(){
     }finally{writing=false;$('review').inert=false}
   }
   window.localWorkspace={
-    async dxf(body){
+    async dxf(body,revision=0){
       const res=await fetch('/dxf',{method:body?'POST':'GET',cache:'no-store',
-        headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+        headers:{Authorization:'Bearer '+key,'Content-Type':'application/json','X-YesCAD-Revision':String(revision)},
         body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
       const data=await res.json();
       if(!res.ok)throw new Error(data.error||'Private connection unavailable.');

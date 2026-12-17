@@ -63,5 +63,32 @@ try{
   }
   console.log('MCP + offline EN/zh-TW match. 35 model objects, two changes, four fields.');
   console.log('DXF-revision.zip',createHash('sha256').update(zip).digest('hex'));
+  const wired=read('examples/wiring.dxf','utf8');
+  const first=await call('read_dxf',{filename:'wiring.dxf'});
+  assert.equal(first.count,40);
+  const p03=first.objects.filter(o=>o.outlet).sort((a,b)=>b.x-a.x)[0];
+  assert.deepEqual(p03.attributes,[['MARK','P03']]);
+  const r1=await call('revise_dxf',{document:first.document,brief:'窗邊最右側的插座往左挪三十公分，配線要跟著改。',
+    edits:[{ref:p03.ref,dxMm:-300}]});
+  const second=await call('read_dxf',{workspace:'current'});
+  assert.equal(second.focus,p03.ref);
+  assert.equal(second.document,r1.document);
+  const r2=await call('revise_dxf',{document:second.document,brief:'剛剛那一顆再往下五公分，給我新版和 PDF。',
+    edits:[{ref:second.focus,dyMm:-50}]});
+  assert.equal(r2.revision,2);
+  assert.deepEqual(r2.summary.wires[0].after,[[8450,6000],[10300,6000],[10300,6750]]);
+  assert.ok(read(r1.files['revised.dxf']).equals(read(r2.files['original.dxf'])));
+  assert.equal(read(r2.files['initial.dxf'],'utf8'),wired);
+  const archive1=read(r1.files['YesCAD.zip']),archive2=read(r2.files['YesCAD.zip']);
+  for(const [one,two] of [['Move the rightmost outlet 30 cm left.','Move it down 5 cm.'],['把最右邊的插座往左移 30 公分。','再往下移 5 公分。']]){
+    const a=reviseDXF(draft,readDXF(wired),one);
+    const b=reviseDXF(draft,readDXF(a.state.text),two,undefined,a.state);
+    assert.ok(archive1.equals(Buffer.from(a.archive))&&archive2.equals(Buffer.from(b.archive)));
+  }
+  for(const [name,bytes] of [['Wiring-R01.zip',archive1],['Wiring-R02.zip',archive2],
+    ['Wiring-review.pdf',read(r2.files['overview.pdf'])],['wiring-revised.dxf',read(r2.files['revised.dxf'])]]){
+    writeFileSync(join(root,name),bytes,{flag:'wx'});
+  }
+  console.log('Two connected turns match both local languages. Wiring-R02.zip',createHash('sha256').update(archive2).digest('hex'));
   console.log('Results',root);
 }finally{processMCP.stdin.end()}

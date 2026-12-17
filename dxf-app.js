@@ -1,8 +1,11 @@
 // The file revision panel never mutates the accepted .plan workspace.
 let dxDoc,dxSet,dxInitial,dxName='',dxShared,dxTimer,dxSerial=0,dxBusy=false,dxDemo=false;
 const dxTabs=[...document.querySelectorAll('[data-plot]')];
+let dxDetail=false;
 const dxL=(en,zh)=>$('dxLang').value==='zh'?zh:en;
-const dxSampleText=()=>dxL('Move the rightmost outlet 30 cm left and rename Meeting to Studio.','把最右邊的插座往左移 30 公分，將 Meeting 改名為 Studio。');
+const dxSampleText=()=>dxName==='wiring.dxf'?dxL('Move the rightmost outlet 30 cm left.','把最右邊的插座往左移 30 公分。'):
+  dxL('Move the rightmost outlet 30 cm left and rename Meeting to Studio.','把最右邊的插座往左移 30 公分，將 Meeting 改名為 Studio。');
+const dxNextText=()=>dxL('Move it down 5 cm.','再往下移 5 公分。');
 function switchDXF(on){
   $('dxPanel').hidden=!on;
   document.body.classList.toggle('dxfMode',on);
@@ -13,6 +16,8 @@ function switchDXF(on){
 function dxMessage(text='',bad=false){
   if(bad&&$('dxLang').value==='zh'){
     const messages=[
+      [/^Wiring conflict/,'配線可能有共用接點、鎖定圖層或線段反折。已停止修改，請檢查接線與移動距離。'],
+      [/^No single previous/,'上一輪沒有唯一的移動目標，請指定物件或插座標籤。'],
       [/^Multiple matches/,'找到多個符合的物件，請指定位置或圖塊標籤。'],
       [/^No exact match|^Could not identify/,'找不到唯一符合的物件。請核對圖塊標籤、位置或原始文字。'],
       [/^Unsupported request/,'離線模式無法解讀這個需求。請試試「把 P03 往左移 30 公分」，或請已連接的 AI 助手處理。'],
@@ -38,39 +43,86 @@ function dxShow(name){
     tab.disabled=!dxDoc||(!dxSet&&tab.dataset.plot!=='original.svg');
     tab.setAttribute('aria-pressed',String(name===tab.dataset.plot));
   }
+  $('dxZoom').hidden=!dxSet;
+  $('dxZoom').textContent=dxDetail?dxL('Full plan','完整圖面'):dxL('Zoom to edit','放大修改處');
+  $('dxZoom').setAttribute('aria-pressed',String(dxDetail));
+  if(dxSet&&dxDetail){
+    const svg=$('dxPlot').querySelector('svg');
+    const [x,y,w,h]=dxSet.detail;
+    svg.setAttribute('viewBox',[x,y,w,h].join(' '));
+    for(const node of svg.querySelectorAll('polyline,[data-change]'))node.setAttribute('vector-effect','non-scaling-stroke');
+    svg.style.aspectRatio='1100 / 632';
+  }
+}
+function dxHistory(){
+  const list=$('dxHistory'),bar=$('dxWire');
+  list.replaceChildren();bar.replaceChildren();bar.hidden=true;
+  for(const turn of dxSet?.state.history??[]){
+    const item=document.createElement('li'),tag=document.createElement('strong');
+    tag.textContent='R'+String(turn.revision).padStart(2,'0');
+    const moves=turn.changes.map(c=>{
+      const target=c.attributes?.[0]||c.block||c.ref;
+      return [c.dxMm||c.dyMm?[target,c.dxMm?(c.dxMm>0?'→':'←')+' '+Math.abs(c.dxMm):'',c.dyMm?(c.dyMm>0?'↑':'↓')+' '+Math.abs(c.dyMm):'','mm'].filter(Boolean).join(' '):'',
+        c.label?c.oldLabel+' → '+c.label:''].filter(Boolean).join(' · ');
+    });
+    item.append(tag,moves.join(' · '));list.append(item);
+  }
+  list.scrollTop=list.scrollHeight;
+  if(!dxSet)return;
+  const {wires,unmatched}=dxSet.summary;
+  bar.hidden=!wires.length&&!unmatched.length;
+  const direct=wires.some(w=>w.direct);
+  bar.dataset.alert=String(direct||!!unmatched.length);
+  if(wires.length){
+    const sum=k=>Number(wires.reduce((n,w)=>n+w[k],0).toFixed(3));
+    const numbers=document.createElement('strong'),delta=sum('deltaMm');
+    numbers.textContent=sum('beforeMm')+' → '+sum('afterMm')+' mm  ('+(delta>0?'+':'')+delta+' mm)';
+    bar.append(dxL('Connected wiring · ','連動配線 · ')+wires.length+dxL(' updated',' 個物件'),numbers);
+  }
+  if(direct)bar.append(dxL('Check the new diagonal connection.','請核對新增的斜向連線。'));
+  if(unmatched.length)bar.append(dxL('No matching wire endpoint for ','找不到對應配線端點 ')+unmatched.join(', '));
 }
 function dxRefresh(){
   const active=!!dxSet;
+  const round=dxSet?.summary.revision??0;
+  dxHistory();
   $('dxfMode').textContent=dxL('Revise a DXF','修改 DXF');
   $('planMode').textContent=dxL('Plan workspace','平面圖工作區');
   $('dxHeading').textContent=dxL('Revise an existing drawing.','修改既有工程圖');
   $('dxFile').textContent=dxName||dxL('Drop or choose a DXF','拖入或選取 DXF');
   $('dxDropNote').textContent=dxName?dxL('Drop or choose another DXF','拖入或選取其他 DXF'):dxL('Text DXF · up to 4 MB','文字 DXF · 最大 4 MB');
-  $('dxTry').textContent=dxL('Use sample DXF','載入範例圖');
-  $('dxAsk').textContent=dxL('What should change?','你想改什麼？');
-  $('dxRequest').placeholder=dxSampleText();
+  $('dxTry').textContent=dxL('Try the wiring example','試用配線範例');
+  $('dxAsk').textContent=active?dxL('What should change next?','接著要改什麼？'):dxL('What should change?','你想改什麼？');
+  $('dxRequest').placeholder=active&&dxSet.state.focus?dxNextText():dxSampleText();
+  $('dxRequest').readOnly=!!dxShared;
+  $('dxRequest').hidden=$('dxAsk').hidden=!!dxShared&&active;
+  $('dxNext').hidden=!!dxShared||!active||round!==1||!dxSet.state.focus||!dxDemo;
+  $('dxNext').textContent=dxL('Try “Move it down 5 cm” →','試試「再往下移 5 公分」→');
   $('dxRequest').lang=dxL('en','zh-TW');
-  $('dxHelp').textContent=dxL('Offline rules handle moves and simple text changes. For custom edits, use a connected AI agent.','離線規則可移動物件及更換簡單文字。其他需求請連接 AI 助手。');
-  $('dxUnitLabel').hidden=!dxDoc||dxDoc.unitSource==='header';
+  $('dxHelp').textContent=dxShared?dxL('Continue in your AI chat. Verified updates appear here.','請在 AI 對話中接著改圖，這裡會顯示核對過的新版。'):
+    dxL('Local rules handle moves and labels. Use a connected AI agent for free-form requests.','離線規則支援移動和改名。自然對話請使用已連接的 AI 助手。');
+  $('dxUnitLabel').hidden=!dxDoc||dxDoc.unitSource==='header'||!!dxShared||!!dxSet?.state.unit;
   $('dxUnitTitle').textContent=dxL('Confirm source units','確認原圖單位');
-  $('dxUnit').textContent=dxDoc?.unit??'';
-  $('dxRun').textContent=dxL('Preview','預覽改圖');
+  $('dxUnit').textContent=dxSet?.state.unit??dxDoc?.unit??'';
+  $('dxRun').textContent=active?dxL('Apply edit','套用修改'):dxL('Preview','預覽改圖');
+  $('dxRun').hidden=!!dxShared;
   $('dxZip').textContent=dxL('Download ZIP ↓','下載 ZIP ↓');
   $('dxRun').disabled=!dxDoc||dxBusy||!!dxShared;
   $('dxZip').disabled=!dxDoc||dxBusy||!!dxShared&&!active;
-  $('dxPrivate').hidden=!window.localWorkspace;
+  $('dxPrivate').hidden=!window.localWorkspace||active&&!dxShared;
   $('dxSend').disabled=!dxDoc||dxBusy;
   $('dxSend').textContent=dxShared?dxL('Stop sharing','停止分享'):dxL('Share with local agent','分享給本機 AI 助手');
   $('dxPrivacy').textContent=dxL('Shares the drawing and request with your local MCP session. Your AI provider may process the data.','分享圖面與需求到本機 MCP 工作階段。AI 服務提供者可能會處理內容。');
-  $('dxPDF').disabled=$('dxCAD').disabled=!active;
-  $('dxContinue').hidden=!active;
-  $('dxContinue').textContent=dxL('Save ZIP and keep editing the revision','儲存 ZIP 並接著修改新版');
+  $('dxPDF').disabled=$('dxCAD').disabled=!active||!dxShared&&!!$('dxRequest').value.trim();
+  $('dxContinue').hidden=!active||!!dxShared||!!$('dxRequest').value.trim();
+  $('dxContinue').textContent=dxL('Save ZIP and start a new session','儲存 ZIP 並以新版開始新對話');
   const titles=dxL(['Original','Changes','Revised'],['原稿','標出變更','新版']);
+  if(round>1)titles[0]=dxL('Previous','上一版');
   dxTabs.forEach((b,i)=>b.textContent=titles[i]);
-  $('dxCount').textContent=dxDoc?dxDoc.entities.length+dxL(' OBJECTS',' 個物件'):'';
+  $('dxCount').textContent=dxDoc?(active?'R'+String(round).padStart(2,'0')+'  /  ':'')+dxDoc.entities.length+dxL(' OBJECTS',' 個物件'):'';
   const skipped=Object.entries(dxInitial?.skipped??{}).map(([k,n])=>k+' × '+n).join(', ');
   $('dxCaution').textContent=dxDoc?(skipped?dxL('Excluded from plot, retained in DXF — ','預覽省略，DXF 仍保留 ')+skipped+'. ':'')+
-    dxL('Review only. Check separate dimensions and wiring.','僅供核對，請複查獨立標註和配線。'):dxL('Processing stays on your device.','檔案留在本機。');
+    dxL('XY review only. Verify wiring and dimensions in CAD.','僅供平面核對，請在 CAD 中複查配線和尺寸。'):dxL('Processing stays on your device.','檔案留在本機。');
   $('dxLayers').hidden=!dxDoc;
   $('dxLayersLabel').textContent=dxL('Layers and line lengths','圖層與直線長度');
   $('dxDiff').replaceChildren();
@@ -90,7 +142,7 @@ function dxCancelShare(){
 }
 function dxReset(){
   dxCancelShare();
-  dxSerial++;dxSet=null;dxMessage();dxRefresh();
+  dxSerial++;dxSet=null;dxDetail=false;dxMessage();dxRefresh();
 }
 function dxLoad(text,name,demo=false,unit){
   const doc=readDXF(text,unit),view=dxfPreview(doc),inventory=inspectDxf(text.replace(/^\uFEFF/,''));
@@ -114,13 +166,15 @@ async function loadDXFFile(file){
   }catch(e){if(serial===dxSerial)dxMessage(e.message,true)}
 }
 function dxBuild(){
-  if(!dxDoc)return;
-  dxSet=null;
+  if(!dxDoc||dxShared)return false;
   try{
-    dxSet=reviseDXF(draft,dxDoc,$('dxRequest').value);
+    const prior=dxSet?.state;
+    const doc=prior?readDXF(prior.text,prior.unit??dxDoc.unit??undefined):dxDoc;
+    dxSet=reviseDXF(draft,doc,$('dxRequest').value,undefined,prior);
+    $('dxRequest').value='';
     dxMessage(dxL('Revised copy ready. Original included.','已產生副本，ZIP 內含原稿。'));
-  }catch(e){dxMessage(e.message,true)}
-  dxRefresh();
+  }catch(e){dxMessage(e.message,true);return false}
+  dxRefresh();return true;
 }
 function dxSave(file){
   if(!dxSet)return;
@@ -133,21 +187,23 @@ function dxSave(file){
 async function dxPoll(){
   const id=dxShared;
   if(!id||dxBusy)return;
-  dxBusy=true;
+  dxBusy=true;let changed=false;
   try{
-    const data=await window.localWorkspace.dxf();
+    const data=await window.localWorkspace.dxf(undefined,dxSet?.summary.revision??0);
     if(id!==dxShared)return;
     if(data.id!==id)throw new Error('Attachment changed. Share the current file again.');
-    if(!data.result)return;
-    const {edits,units,digest}=data.result;
-    const pack=reviseDXF(draft,readDXF(dxDoc.text,units),$('dxRequest').value,edits);
-    const hash=await crypto.subtle.digest('SHA-256',pack.archive);
-    if(id!==dxShared)return;
-    if([...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('')!==digest)throw new Error('The agent and browser copies differ.');
-    dxSet=pack;clearInterval(dxTimer);
-    dxMessage(dxL('Agent revision verified. Compare the two drawings below.','AI 助手改圖完成，已核對檔案一致。'));
+    for(const {edits,units,digest,revision} of data.results??[]){
+      const prior=dxSet?.state;
+      const pack=reviseDXF(draft,readDXF(prior?.text??dxDoc.text,units),'Verify agent changes',edits,prior);
+      const hash=await crypto.subtle.digest('SHA-256',pack.archive);
+      if(id!==dxShared)return;
+      if(revision!==pack.summary.revision||[...new Uint8Array(hash)].map(n=>n.toString(16).padStart(2,'0')).join('')!==digest)
+        throw new Error('The agent and browser copies differ.');
+      dxSet=pack;changed=true;$('dxRequest').value='';
+      dxMessage(dxL('Agent revision verified.','AI 助手改圖完成，已核對檔案一致。'));
+    }
   }catch(e){if(id===dxShared){clearInterval(dxTimer);dxMessage(e.message,true)}}
-  finally{dxBusy=false;if(!dxShared||id===dxShared&&dxSet)dxRefresh()}
+  finally{dxBusy=false;if(!dxShared||id===dxShared&&changed)dxRefresh()}
 }
 $('dxSend').onclick=async()=>{
   if(dxShared){dxCancelShare();dxMessage();dxRefresh();return}
@@ -163,16 +219,28 @@ $('dxSend').onclick=async()=>{
   }catch(e){dxMessage(e.message,true)}
   finally{dxBusy=false;dxRefresh()}
 };
-$('dxRequest').oninput=()=>{dxDemo=false;dxReset()};
-$('dxUnits').onchange=()=>{if(dxDoc){dxDoc=readDXF(dxDoc.text,$('dxUnits').value||undefined);dxReset()}};
+$('dxRequest').oninput=()=>{
+  dxDemo=false;dxSerial++;dxMessage();$('dxNext').hidden=true;
+  $('dxPDF').disabled=$('dxCAD').disabled=!dxSet||!!$('dxRequest').value.trim();
+  $('dxContinue').hidden=!dxSet||!!$('dxRequest').value.trim();
+};
+$('dxRequest').onkeydown=e=>{
+  if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing&&!dxShared){e.preventDefault();dxBuild()}
+};
+$('dxUnits').onchange=()=>{if(dxDoc){dxDoc=readDXF(dxDoc.text,$('dxUnits').value||undefined);dxRefresh()}};
 $('dxLang').value=$('lang').value;
-$('dxLang').onchange=()=>{if(dxDemo){$('dxRequest').value=dxSampleText();dxReset()}else dxRefresh()};
+$('dxLang').onchange=()=>{if(dxDemo&&!dxSet&&!dxShared)$('dxRequest').value=dxSampleText();dxRefresh()};
 $('dxfMode').onclick=()=>{if(!dxDoc)$('dxLang').value=$('lang').value;switchDXF(true)};
 $('planMode').onclick=()=>switchDXF(false);
-$('dxTry').onclick=()=>{try{dxLoad(dxfExample,'retrofit.dxf',true)}catch(e){dxMessage(e.message,true)}};
+$('dxTry').onclick=()=>{try{dxLoad(wireExample,'wiring.dxf',true)}catch(e){dxMessage(e.message,true)}};
+$('dxNext').onclick=()=>{$('dxRequest').value=dxNextText();dxBuild()};
 $('dxDrop').onclick=()=>$('file').click();
 $('dxRun').onclick=dxBuild;
-$('dxZip').onclick=()=>{if(!dxSet)dxBuild();dxSave()};
+$('dxZoom').onclick=()=>{
+  dxDetail=!dxDetail;
+  dxShow(dxTabs.find(tab=>tab.getAttribute('aria-pressed')==='true').dataset.plot);
+};
+$('dxZip').onclick=()=>{if((!dxSet||!dxShared&&$('dxRequest').value.trim())&&!dxBuild())return;dxSave()};
 $('dxCAD').onclick=()=>dxSave('revised.dxf');
 $('dxPDF').onclick=()=>dxSave('overview.pdf');
 $('dxContinue').onclick=()=>{
@@ -196,5 +264,9 @@ document.addEventListener('drop',event=>{
   if(event.dataTransfer.files.length!==1){switchDXF(true);dxMessage(dxL('Drop one drawing at a time.','一次請拖入一份圖面。'),true);return}
   loadDXFFile(event.dataTransfer.files[0]);
 });
-if(options.get('example')==='dxf'){switchDXF(true);$('dxTry').click();dxBuild()}
+if(options.get('example')==='dxf'){switchDXF(true);dxLoad(dxfExample,'retrofit.dxf',true);dxBuild()}
+else if(options.get('example')==='wiring'){
+  switchDXF(true);$('dxTry').click();dxBuild();
+  if(options.get('step')==='2')$('dxNext').click();
+}
 else dxRefresh();

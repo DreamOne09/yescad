@@ -170,7 +170,7 @@ $('agents').onclick=()=>{
   $('agentDXF').hidden=$('dxPanel').hidden;
   $('agentPlan').hidden=!$('dxPanel').hidden;
   if(!$('dxPanel').hidden){
-    $('prompt').value=dxShared?'Use YesCAD read_dxf with workspace "shared". Follow my shared request exactly, verify units and targets, then use revise_dxf with the edits. Return the revised DXF, A3 PDF, ZIP and any limitations.':
+    $('prompt').value=dxShared?'Use YesCAD read_dxf with workspace "shared". Follow my current request, verify units and targets, then use revise_dxf with the latest document token and edits. Check wire endpoints and length changes. Return the revised DXF, A3 PDF, ZIP and any limitations.':
       [$('dxRequest').value,'Read my attached DXF with YesCAD read_dxf, verify units and targets, then use revise_dxf. Keep all unrelated geometry. Return the actual revised DXF, A3 PDF, ZIP and a short list of omissions.'].join('\n');
     $('copy').textContent='Copy request';
     dialog('ai','Use your DXF with an AI agent');

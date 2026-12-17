@@ -67,7 +67,11 @@ export async function openSession(initial=sample) {
     }
     if(!['/session','/dxf'].includes(req.url)||req.headers.authorization!=='Bearer '+key)return send(403,{error:'Private session'});
     if(req.method==='GET'){
-      if(req.url==='/dxf')return send(200,{id:attachment?.id,result:attachment?.result});
+      if(req.url==='/dxf'){
+        const after=Number(req.headers['x-yescad-revision']??0);
+        if(!Number.isSafeInteger(after)||after<0)return send(400,{error:'Invalid revision.'});
+        return send(200,{id:attachment?.id,results:attachment?.results.length?attachment.results.slice(after):undefined});
+      }
       if(req.headers['if-none-match']==='"'+revision+'"'){res.writeHead(304);return res.end()}
       return send(200,snapshot());
     }
@@ -89,7 +93,7 @@ export async function openSession(initial=sample) {
         }
         if(typeof brief!=='string'||!brief.trim()||brief.length>3000)return send(400,{error:'Describe the edit first.'});
         readDXF(text,units);
-        attachment={id:randomBytes(16).toString('hex'),text,brief,units};
+        attachment={id:randomBytes(16).toString('hex'),text,brief,units,results:[]};
         return send(200,{id:attachment.id});
       }
       send(200,review(JSON.parse(data)));
@@ -105,7 +109,8 @@ export async function openSession(initial=sample) {
     attachment:()=>attachment,
     publishDXF(id,result){
       if(!attachment||attachment.id!==id)throw new Error('Read the latest DXF attachment.');
-      attachment.result=result;
+      if(result.revision!==attachment.results.length+1)throw new Error('Re-read this shared drawing.');
+      attachment.results.push(result);
     },
     read(format='report'){
       const info={revision,status,pending:pending?.changes??null};

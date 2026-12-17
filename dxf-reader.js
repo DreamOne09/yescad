@@ -9,7 +9,7 @@ export function dxfNumber(e,k,fallback=0){
   if(!s.trim()||!Number.isFinite(Number(s))||Math.abs(Number(s))>1e12)dxfFail('Invalid DXF number in '+e.type);
   return Number(s);
 }
-function dxfPairs(e,key=10){
+export function dxfPairs(e,key=10){
   const xs=e.fields.get(key)??[],ys=e.fields.get(key+10)??[];
   if(xs.length!==ys.length)dxfFail('Incomplete coordinates in '+e.type);
   return xs.map((x,i)=>{
@@ -155,6 +155,7 @@ export function dxfInventory(doc,offset=0,limit=200){
     if(e.coords){
       row.x=e.coords[0].x;row.y=e.coords[0].y;
       if(e.coords.length>1&&['LWPOLYLINE','LINE'].includes(e.type)){
+        row.end=[e.coords.at(-1).x,e.coords.at(-1).y];
         row.bounds=e.coords.reduce(([x,y,u,v],p)=>[Math.min(x,p.x),Math.min(y,p.y),Math.max(u,p.x),Math.max(v,p.y)],[row.x,row.y,row.x,row.y]);
       }
     }

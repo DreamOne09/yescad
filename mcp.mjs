@@ -105,7 +105,7 @@ async function handle(req){
   if(method==='ping')return reply(id,{result:{}});
   if(method==='initialize'){
     initialized=true;
-    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'yescad',version:'0.6.0'}}});
+    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'yescad',version:'0.7.0'}}});
   }
   if(!initialized)return fail(id,-32002,'Initialize first');
   if(method==='tools/list')return reply(id,{result:{tools}});
