@@ -2,6 +2,8 @@ import {createInterface} from 'node:readline';
 import {draft,movePoint,sample,schedule,inspectDxf} from './engine.mjs';
 import {openSession} from './session.mjs';
 import {completeProject} from './complete.mjs';
+import {dxfTools,dxfSession} from './dxf-agent.mjs';
+const handleDXF=dxfSession();
 let live;
 
 const spec = [
@@ -26,6 +28,7 @@ const design=schema({
   shiftMm:{...offset,description:'Positive toward the front (top of drawing), negative toward the back.'}
 },['kind']);
 const tools=[
+  ...dxfTools(schema),
   {name:'complete_project',description:'Finish a concept request. Interpret the brief into design, preserving every constraint. Office has one meeting room and pantry. Classroom has even rows split by a centre aisle, a front whiteboard and teacher table. Both give each desk one outlet. To revise a copy, pass original or workspaceRevision with a revision design to shift desks and outlets, or a storage design to add cabinets flanking the board. Review the returned changes. For special layouts author a complete source yourself. Omit design and source for the limited offline parser. Never ignore unsupported requirements. Returns local PDF, ZIP, DXF and schedule paths. No construction checks or external delivery.',
     inputSchema:schema({
       brief:{type:'string',maxLength:3000,description:'Original user request.'},
@@ -61,6 +64,7 @@ function validate(tool,args) {
   });
 }
 async function invoke(name,args) {
+  if(name==='read_dxf'||name==='revise_dxf')return handleDXF(name,args,live);
   if(name==='complete_project'){
     let plan=args.source,original=args.original;
     if(args.workspaceRevision!==undefined){
@@ -75,7 +79,7 @@ async function invoke(name,args) {
   if(name==='open_workspace'){
     if(live&&args.source!==undefined)throw new Error('Workspace already open. Omit source to reconnect.');
     live??=await openSession(args.source);
-    return {url:live.url,...live.read()};
+    return {url:live.url,dxf:'For a DXF, have the user drop the file here and share it. Then read_dxf with workspace shared. The accepted .plan is independent.',...live.read()};
   }
   if(name==='read_workspace'||name==='propose_edit'){
     if(!live)throw new Error('Call open_workspace first');
@@ -101,7 +105,7 @@ async function handle(req){
   if(method==='ping')return reply(id,{result:{}});
   if(method==='initialize'){
     initialized=true;
-    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'yescad',version:'0.5.0'}}});
+    return reply(id,{result:{protocolVersion:'2025-06-18',capabilities:{tools:{}},serverInfo:{name:'yescad',version:'0.6.0'}}});
   }
   if(!initialized)return fail(id,-32002,'Initialize first');
   if(method==='tools/list')return reply(id,{result:{tools}});

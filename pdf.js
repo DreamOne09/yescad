@@ -90,15 +90,26 @@ export function drawingPDF(doc,summary){
   rect(867,40,286,70,ink);
   label(888,83,'FOR DISCUSSION ONLY',14,true,'0.77 0.98 0.38');
   label(888,60,'Not for construction or procurement.',12,false,white);
+  return vectorPDF(ops);
+}
+
+export function vectorPDF(ops,unicode=false){
   const stream=ops.join('\n')+'\n';
   const objects=['<< /Type /Catalog /Pages 2 0 R >>','<< /Type /Pages /Count 1 /Kids [3 0 R] >>',
     '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1191 842] /Resources << /Font << /R 4 0 R /B 5 0 R >> >> /Contents 6 0 R >>',
     '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>','<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>',
     '<< /Length '+stream.length+' >>\nstream\n'+stream+'endstream'];
   let pdf='%PDF-1.4\n',xref='xref\n0 7\n0000000000 65535 f \n';
+  if(unicode){
+    objects[2]=objects[2].replace('/B 5 0 R','/B 5 0 R /C 7 0 R');
+    objects.push('<< /Type /Font /Subtype /Type0 /BaseFont /MSung-Light /Encoding /UniCNS-UCS2-H /DescendantFonts [8 0 R] >>',
+      '<< /Type /Font /Subtype /CIDFontType0 /BaseFont /MSung-Light /CIDSystemInfo << /Registry (Adobe) /Ordering (CNS1) /Supplement 4 >> /FontDescriptor 9 0 R /DW 1000 >>',
+      '<< /Type /FontDescriptor /FontName /MSung-Light /FontBBox [-160 -260 1100 1050] /Flags 6 /Ascent 880 /Descent -120 /CapHeight 700 /StemV 80 /ItalicAngle 0 >>');
+    xref=xref.replace('0 7\n','0 10\n');
+  }
   objects.forEach((obj,i)=>{
     xref+=String(pdf.length).padStart(10,'0')+' 00000 n \n';
     pdf+=(i+1)+' 0 obj\n'+obj+'\nendobj\n';
   });
-  return new TextEncoder().encode(pdf+xref+'trailer\n<< /Root 1 0 R /Size 7 >>\nstartxref\n'+pdf.length+'\n%%EOF\n');
+  return new TextEncoder().encode(pdf+xref+'trailer\n<< /Root 1 0 R /Size '+(objects.length+1)+' >>\nstartxref\n'+pdf.length+'\n%%EOF\n');
 }

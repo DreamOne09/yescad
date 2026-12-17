@@ -4,9 +4,10 @@ const localMode = false;
 let review=null;
 let original=false;
 function lock(active){
-  for(const node of document.querySelectorAll('.work,.mainbar,nav'))node.inert=active;
+  for(const node of document.querySelectorAll('.work,.mainbar,nav,.modeSwitch,#dxPanel'))node.inert=active;
 }
 function showProposal(c){
+  if(!$('dxPanel').hidden)switchDXF(false);
   review=c;
   original=false;
   lock(true);
@@ -120,6 +121,14 @@ function connect(){
     }finally{writing=false;$('review').inert=false}
   }
   window.localWorkspace={
+    async dxf(body){
+      const res=await fetch('/dxf',{method:body?'POST':'GET',cache:'no-store',
+        headers:{Authorization:'Bearer '+key,'Content-Type':'application/json'},
+        body:body?JSON.stringify(body):undefined,signal:AbortSignal.timeout(15000)});
+      const data=await res.json();
+      if(!res.ok)throw new Error(data.error||'Private connection unavailable.');
+      return data;
+    },
     edit:(src,name,id,change)=>edit('edit',src,id,change),
     undo:()=>edit('undo'),
     decide:accept=>edit(accept?'accept':'discard')

@@ -9,3 +9,5 @@ export const sample = read('examples/office.plan').toString('utf8');
 export const draft = makeEngine(read('dist/yescad.wasm'));
 export const {movePoint, schedule, inspectDxf, batch} = makeTools(draft);
 export const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch);
+export {readDXF,decodeDXF,dxfInventory} from './dxf-reader.js';
+export {reviseDXF} from './dxf-package.js';

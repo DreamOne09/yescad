@@ -1,14 +1,28 @@
 # YesCAD
 
-**You ask. AI draws.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. Describe the result you want and get an A3 PDF, an editable plan, layered DXF and schedules. [MIT licensed](LICENSE).
+**Give your AI agent a DXF. Ask for a change. Get an editable drawing back.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. [MIT licensed](LICENSE).
 
-[**Try a classroom revision →**](https://dreamone09.github.io/yescad/?example=storage) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
+[**Try the DXF example →**](https://dreamone09.github.io/yescad/?example=dxf) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
+
+> Move the rightmost outlet 30 cm left and rename Meeting to Studio.
+
+[![Original office drawing with the two requested changes highlighted in green](examples/dxf-preview.png)](https://dreamone09.github.io/yescad/?example=dxf)
+
+[Original DXF](examples/retrofit.dxf) · [Revised DXF](examples/revised.dxf) · [A3 review PDF](examples/DXF-review.pdf) · [Download both drawings and changes](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/DXF-revision.zip)
+
+**Try it in your browser.** Compare **Original**, **Changes** and **Revised**, or drop in a text DXF up to 4 MB. Type a move or a simple text change in English or Traditional Chinese. **Download ZIP** includes the untouched original, revised DXF, three SVGs, a PDF and change records. The public page uses local rules and keeps files on your device.
+
+**Working with an AI agent?** Attach the drawing and describe the result in your own words. A connected agent can identify objects by position, layer, block or attribute, then call YesCAD to make a revised copy. The agent handles the conversation. YesCAD checks every edited field. [See the workflow and limitations](DXF.md).
+
+In this [synthetic office example](examples/make-retrofit.py), the outlet moves with its tag. Only four values change in the entire file. A second “Meeting” in paper space stays untouched. The A3 review omits one ellipse, which remains in the DXF. Separate wiring and dimensions require review.
+
+## Create plans and revise layouts
 
 > Add a storage cabinet on each side of the whiteboard. Make each one 1.8 m wide and 60 cm deep. Keep all 18 seats and return the PDF and editable drawings.
 
 [![YesCAD comparing two new storage cabinets with the original 18-seat classroom](examples/compare.png)](https://dreamone09.github.io/yescad/?example=storage)
 
-[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-storage.zip)
+[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/Classroom-storage.zip)
 
 **Try it in your browser.** [Open the cabinet example](https://dreamone09.github.io/yescad/?example=storage) and choose **Preview**. Switch between **Original**, **Changes** and **Final**. The A3 PDF shows the clean drawing. **Download ZIP** gives you both plans, the marked SVG, change summaries and the other drawing files. Closing the preview leaves your work untouched.
 
@@ -18,10 +32,10 @@
 
 | Ask for | What you can check | Download |
 | --- | --- | --- |
-| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Office-16.zip) |
-| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-18.zip) |
-| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-revision.zip) |
-| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.5.0/Classroom-storage.zip) |
+| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/Office-16.zip) |
+| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/Classroom-18.zip) |
+| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/Classroom-revision.zip) |
+| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.6.0/Classroom-storage.zip) |
 
 [Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check site dimensions and engineering requirements independently.
 
@@ -62,6 +76,8 @@ cd yescad
 node cli.mjs move example E04 1200 0
 node cli.mjs examples/office.plan report
 node cli.mjs inspect examples/revision.dxf
+node cli.mjs objects examples/retrofit.dxf
+node cli.mjs revise examples/retrofit.dxf "Move the rightmost outlet 30 cm left and rename Meeting to Studio."
 node cli.mjs deliver "Finish a 12-person office layout with one meeting room and a pantry"
 node cli.mjs deliver "Design a 12 x 9 m classroom for 18 students in 3 rows with a 1.4 m centre aisle"
 node cli.mjs revise examples/Classroom-18.plan "Move the back row of desks and outlets forward 30 cm"
@@ -94,7 +110,9 @@ Use the local stdio MCP server with a compatible client. Replace the path with y
 }
 ```
 
-After connecting, attach your original `.plan` if you want to revise it. Ask for a finished copy, or ask to review changes before they are applied to a live session.
+After connecting, attach your original DXF and ask for the finished files. If your client cannot pass attachments, ask it to open a private workspace. Drop in the drawing, type the request, select **Share with local agent**, then tell the agent to finish the shared DXF. The browser checks the returned ZIP against the agent's SHA-256 digest. A host can also set `YESCAD_INPUT_DIR` to a dedicated folder of approved DXFs. Keep confidential drawings off public issue trackers.
+
+For YesCAD plans, attach your original `.plan` or ask to review changes before they are applied to a live session.
 
 > Show me the office drawing in a private review window. Move the two power points above the meeting table 60 cm to the right. Show me the difference and wait for approval.
 
@@ -102,6 +120,8 @@ Open the returned address on the same machine as the MCP server. Review the prop
 
 | Tool | What it returns |
 | --- | --- |
+| `read_dxf` | A snapshot of the supplied drawing with model-space objects, positions, layers, text, block attributes and units. |
+| `revise_dxf` | A new DXF, original, PDF, comparison views, change log and ZIP for the requested edits. |
 | `complete_project` | Send a brief with a typed `design` or custom `source`. For a desk or cabinet change, include the `original` plan or accepted `workspaceRevision` with the design. Returns the delivery summary and local file paths. |
 | `open_workspace` | A private local review URL, drawing report and revision. Optionally initialize with a plan. |
 | `read_workspace` | Current accepted report and review status, or the plan, DXF, SVG or CSV. |
@@ -120,7 +140,7 @@ The local review server starts only on `open_workspace`, listens on 127.0.0.1 an
 
 - **Drafting.** Orthogonal walls, doors, windows, furniture, labels, points and routed links. The editor supports dragging, coordinate entry, changes to the last moved point and 30 undo steps. Export a `.plan` before closing the page.
 - **Exchange.** SVG, layered ASCII R12 DXF, route CSV and JSON. Open exported DXFs in millimetres. Use the editable plan for future revisions.
-- **Inspection.** Existing text DXFs open as a read-only inventory. It measures the XY length of model-space LINE entities in drawing units, including lines used for symbols. It reports skipped entities. No DWG support, block expansion, polyline measurement or DXF round-trip editing.
+- **Existing drawings.** Move supported XY objects and rename simple labels in text DXFs. A separate inventory counts model-space LINE lengths in source units. Previews simplify or omit unsupported geometry. No DWG, PDF or scan input. [Supported operations](DXF.md#limits).
 - **Engineering limits.** For design conversations only. Lines may overlap or cross walls. No obstacle routing, elevations, slope, clearance, load calculations, material allowances or code checks. Do not use these numbers for procurement or construction.
 
 ## Upgrading from NudgeCAD
@@ -134,10 +154,11 @@ rustup target add wasm32-unknown-unknown
 node build.mjs
 node --test test.mjs
 node acceptance.mjs
+node dxf-acceptance.mjs
 ```
 
 The build uses Rust stable and Node.js 20+. It produces `dist/yescad.wasm` and a self-contained `docs/index.html`. There are no Cargo or npm dependencies to install. The [checks](https://github.com/DreamOne09/yescad/actions/workflows/checks.yml) exercise the bundled and freshly compiled engines.
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/yescad/issues) of a change you want to automate.
 
-Community v0.5.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.6.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

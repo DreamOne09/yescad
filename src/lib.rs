@@ -1,3 +1,4 @@
+pub mod dxf;
 mod render;
 use render::Drawing;
 use std::collections::{BTreeMap, BTreeSet};

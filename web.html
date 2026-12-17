@@ -6,7 +6,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Create or revise an office or classroom plan. Download a local ZIP with an A3 PDF, editable drawing, DXF and schedules.">
+<meta name="description" content="Drop an existing DXF, describe a change and compare revisions. Download the revised CAD file, original, A3 review PDF and changes.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>YesCAD · From brief to drawing set</title>
 <style>/*STYLES*/</style>
@@ -17,6 +17,44 @@
   <nav><button id="agents">Use with AI</button><a href="https://github.com/DreamOne09/yescad" target="_blank" rel="noopener noreferrer">GitHub ↗</a></nav>
 </header>
 <main>
+  <div class="modeSwitch" role="group" aria-label="Drawing source">
+    <button id="planMode" aria-pressed="true">Plan workspace</button>
+    <button id="dxfMode" aria-pressed="false">Revise a DXF</button>
+  </div>
+  <div id="dxPanel" hidden>
+    <div class="line dxHead">
+      <h1 id="dxHeading">Revise an existing drawing.</h1>
+      <select id="dxLang" aria-label="DXF language"><option value="en">English</option><option value="zh">繁體中文</option></select>
+    </div>
+    <div class="dxLayout">
+      <div class="dxBrief">
+        <button id="dxDrop"><strong id="dxFile"></strong><span id="dxDropNote"></span></button>
+        <div class="line"><button id="dxTry">Use sample DXF</button><span id="dxUnit"></span></div>
+        <label id="dxUnitLabel" hidden><span id="dxUnitTitle"></span>
+          <select id="dxUnits"><option value="">—</option><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select>
+        </label>
+        <label for="dxRequest" id="dxAsk"></label>
+        <textarea id="dxRequest" maxlength="3000" rows="4"></textarea>
+        <p id="dxHelp"></p>
+        <div id="dxPrivate" hidden><button id="dxSend"></button><p id="dxPrivacy"></p></div>
+        <div class="dxActions"><button id="dxRun"></button><button id="dxZip" class="dark"></button></div>
+        <p id="dxError" role="alert" hidden></p>
+        <p id="dxMessage" role="status"></p>
+        <ol id="dxDiff"></ol>
+        <button id="dxContinue" hidden></button>
+        <details id="dxLayers" hidden><summary id="dxLayersLabel"></summary><pre id="dxStats"></pre></details>
+      </div>
+      <div class="dxSheet">
+        <div class="line dxTools"><div id="dxTabs" role="group" aria-label="Drawing comparison">
+          <button data-plot="original.svg"></button><button data-plot="changes.svg"></button><button data-plot="drawing.svg"></button>
+        </div><span class="kicker" id="dxCount"></span></div>
+        <div id="dxPlot"></div>
+        <div class="line dxBottom"><span id="dxCaution"></span>
+          <div class="dxActions"><button id="dxCAD">DXF ↓</button><button id="dxPDF">A3 PDF ↓</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
   <div class="line mainbar">
     <div><p class="kicker">2D WORKSPACE &nbsp; / &nbsp; <span id="docName">OFFICE.PLAN</span></p>
     <h1>Describe the space. <span>Get the drawings.</span></h1></div>
@@ -119,23 +157,21 @@
     </div>
   </div>
   <div id="ai" hidden>
+    <p id="agentDXF" hidden>Attach the original DXF in your AI client. Ask your connected agent to read it with read_dxf, interpret your instructions and return the revised DXF and PDF using revise_dxf. If the client cannot pass attachments, ask it to open a private workspace and share the file there.</p>
+    <div id="agentPlan">
     <p>Ask your connected agent to finish the drawings and return the PDF and ZIP. It can interpret your brief, prepare a custom plan or make a revised copy. This site runs local templates only. To try them in a terminal, use Node.js 20+.</p>
     <pre>git clone https://github.com/DreamOne09/yescad.git
 cd yescad
 node cli.mjs deliver "Prepare drawings for a 12-person office"</pre>
+    </div>
     <h3>MCP server configuration</h3>
     <pre>{"mcpServers":{"yescad":{
   "command":"node",
   "args":["/absolute/path/to/yescad/mcp.mjs"]
 }}}</pre>
-    <p>Replace the path with your local copy. Then tell your agent what to deliver. For example, “Add a storage cabinet on each side of the whiteboard. Make each one 1.8 m wide and 60 cm deep. Keep all 18 seats and return the PDF and editable drawings.”</p>
-    <p>For a custom layout, send your connected agent the brief below. It includes the drawing as reference. Only share plans you have permission to send.</p>
+    <p>Replace the path with your local copy. Send your connected agent the request below. Only share drawings you have permission to send.</p>
     <textarea id="prompt" readonly aria-label="AI prompt for current plan"></textarea>
     <button id="copy">Copy prompt with plan</button>
-  </div>
-  <div id="inventory" hidden>
-    <p id="scope"></p><div class="scroll"><table><thead><tr><th>Layer</th><th>Lines</th><th>XY length</th><th>Skipped</th></tr></thead><tbody id="rows"></tbody></table></div>
-    <p>Read-only. Check the file's units before using these numbers. The current plan has not changed.</p>
   </div>
 </dialog>
 <script>/*APP*/</script>

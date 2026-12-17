@@ -4,4 +4,6 @@
 *.pdf binary
 *.gif binary
 *.dxf -text
+examples/retrofit.dxf whitespace=cr-at-eol linguist-generated=true
+examples/revised.dxf whitespace=cr-at-eol linguist-generated=true
 docs/index.html linguist-generated=true

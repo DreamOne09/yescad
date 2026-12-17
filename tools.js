@@ -37,7 +37,7 @@ export function makeTools(draft) {
       if (name.length>255) throw new Error('Layer name too long');
       if (!layers.has(name)) layers.set(name,{layer:name,lines:0,length:0,skipped:0});
       const layer=layers.get(name);
-      if (entity!=='LINE' || (fields.get(67)||'0')!=='0') {layer.skipped++;return}
+      if (entity!=='LINE' || (fields.get(67)||'0')!=='0'||(fields.get(410)||'Model').toLowerCase()!=='model') {layer.skipped++;return}
       layer.length+=Math.hypot(number(11)-number(10),number(21)-number(20));
       if (!Number.isFinite(layer.length)) throw new Error('Invalid LINE length');
       layer.lines++;

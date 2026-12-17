@@ -24,6 +24,58 @@ nav a,nav button{background:transparent;color:white;border-color:#52656a;text-de
 nav button{border-color:transparent}
 nav a:hover,nav button:hover{background:#29434e}
 main{max-width:1630px;margin:auto;padding:0 4vw}
+.modeSwitch{display:flex;gap:4px;margin:16px 0 4px;border-bottom:1px solid #b9c8c9}
+.modeSwitch button{background:none;color:var(--muted);border:0;border-bottom:3px solid transparent;border-radius:0}
+.modeSwitch [aria-pressed=true]{color:var(--ink);border-color:#18795a}
+body.dxfMode .mainbar,body.dxfMode .work,body.dxfMode #error{display:none}
+.dxHead{margin:15px 0 20px;flex-wrap:wrap}
+.dxHead h1{margin:0}
+.dxLayout{display:grid;grid-template-columns:minmax(285px,345px) minmax(0,1fr);gap:16px}
+.dxBrief,.dxSheet{background:white;border:1px solid #bfccce;min-width:0;overflow-wrap:anywhere}
+.dxBrief{padding:18px;display:flex;flex-direction:column;gap:12px}
+#dxDrop{padding:17px 9px;border:1.5px dashed #75a492;background:#eef8f1;display:grid;gap:3px;color:#195a48}
+#dxDrop:hover{border-color:#155e44;background:#e1f4e8}
+#dxDrop strong{font-size:17px;overflow-wrap:anywhere;min-width:0}
+#dxDropNote,#dxHelp,#dxPrivacy,#dxCaution,#dxLayers,#dxStats,#dxMessage,#dxError,#dxDiff{font-size:13px}
+#dxTry,#dxContinue{background:transparent;color:#126448;border:0;text-decoration:underline;padding:0;min-height:28px;text-align:left}
+#dxUnit,#dxStats{font:13px var(--mono)}
+#dxUnitLabel{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#dxAsk{font-size:17px;font-weight:700;letter-spacing:-.03em}
+#dxRequest{border:1px solid #aababc;background:#fafcfc;color:inherit;font:16px/1.4 Arial,sans-serif;height:134px;white-space:pre-wrap;padding:10px;resize:vertical}
+#dxHelp,#dxPrivacy,#dxCaution{color:var(--muted)}
+#dxSend{width:100%;background:var(--lime);margin-bottom:8px}
+.dxActions,#dxTabs{display:flex;gap:6px;flex-wrap:wrap}
+.dxActions button{flex:auto;min-height:44px}
+#dxMessage:empty,#dxDiff:empty{display:none}
+#dxMessage{font-weight:650;color:#17634a}
+#dxError{background:#fff0e0;color:#882c10;padding:10px}
+#dxDiff{padding-left:21px;margin:0;font-variant-numeric:tabular-nums}
+#dxDiff li{margin:4px 0}
+#dxLayers{border-top:1px solid var(--edge);padding-top:12px}
+#dxLayers summary{cursor:pointer;font-weight:650}
+#dxStats{overflow:auto;max-height:200px}
+.dxSheet{display:flex;flex-direction:column}
+.dxTools,.dxBottom{padding:13px 16px;flex-wrap:wrap}
+.dxTools{border-bottom:1px solid var(--edge)}
+#dxTabs [aria-pressed=true]{background:#c3fa63;border-color:#a7cc75;color:var(--ink)}
+#dxPlot{display:grid;place-items:center;min-height:350px;flex:1;min-width:0;grid-template-columns:100%;color:var(--muted);padding:8px;text-align:center}
+#dxPlot svg{width:100%;max-height:64dvh}
+.dxBottom{border-top:1px solid var(--edge)}
+#dxCaution{flex:1 1 210px}
+@media(max-width:900px){
+  .dxLayout{grid-template-columns:minmax(0,1fr)}
+  .dxBrief{padding:14px;gap:9px}
+  #dxRequest{height:96px}
+  #dxPlot{min-height:200px;padding:3px}
+  .dxTools,.dxBottom{padding:10px;gap:8px}
+  .dxActions,#dxTabs{width:100%}
+  #dxTabs button{flex:auto;padding:6px 8px;min-height:44px}
+  .modeSwitch button{flex:auto;padding:8px 5px}
+  .dxHead h1{font-size:21px}
+  .dxHead{margin:12px 0}
+  .dxHead select{padding:5px 7px}
+  #dxDrop{padding:10px}
+}
 .mainbar{margin:23px 0 20px;flex-wrap:wrap}
 h1,h2,p{margin:0}
 h1{font-size:clamp(24px,2.35vw,36px);letter-spacing:-.048em;line-height:1.2;margin-top:6px;font-weight:720}
@@ -105,7 +157,7 @@ footer{padding:14px 0 20px;flex-wrap:wrap}
 #error,#syntax{color:#8f2810;background:#fff3e9;padding:10px;font-weight:600}
 #syntax:empty{display:none}
 dialog{color:inherit;width:min(655px,94vw);border:1px solid var(--ink);padding:25px;max-height:95dvh}
-dialog,.scroll,textarea,pre{overscroll-behavior:contain}
+dialog,textarea,pre{overscroll-behavior:contain}
 dialog:has(#sheetPreview:not([hidden])){width:min(980px,96vw);padding:18px 22px}
 #viewSwitch,#previewButtons{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
 #viewSwitch{margin:8px 0 10px}
@@ -132,10 +184,6 @@ textarea{height:45vh;white-space:pre;resize:vertical}
 #prompt{height:16vh}
 .download button{margin-top:8px}
 small{font-size:14px}
-.scroll{overflow:auto}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{padding:7px;border-bottom:1px solid var(--edge);text-align:right}
-td:first-child,th:first-child{text-align:left}
 @media(max-width:990px){
   .work{grid-template-columns:minmax(0,1fr)}
   aside{border:0;border-top:1px solid var(--edge);display:grid;grid-template-columns:1fr 1fr}

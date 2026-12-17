@@ -1,7 +1,7 @@
 import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
-import {draft,batch,sample,schedule} from './engine.mjs';
+import {draft,batch,sample,schedule,readDXF} from './engine.mjs';
 
 // One in-memory drawing per stdio process. The browser owns acceptance.
 // All revisions, including rejection, advance the token used for concurrency.
@@ -15,6 +15,9 @@ export async function openSession(initial=sample) {
     .replace("connect-src 'none'","connect-src 'self'")
     .replace('const localMode = false;', 'const localMode = true;');
   let origin;
+  // Independent of the accepted .plan and its review history. The browser
+  // explicitly shares a single immutable attachment and replaces it on upload.
+  let attachment=null;
 
   function check(expected){
     if(revision!==expected)throw new Error('Revision changed. Read the workspace again.');
@@ -62,8 +65,9 @@ export async function openSession(initial=sample) {
       res.writeHead(200,{'Content-Type':'text/html; charset=utf-8'});
       return res.end(html);
     }
-    if(req.url!=='/session'||req.headers.authorization!=='Bearer '+key)return send(403,{error:'Private session'});
+    if(!['/session','/dxf'].includes(req.url)||req.headers.authorization!=='Bearer '+key)return send(403,{error:'Private session'});
     if(req.method==='GET'){
+      if(req.url==='/dxf')return send(200,{id:attachment?.id,result:attachment?.result});
       if(req.headers['if-none-match']==='"'+revision+'"'){res.writeHead(304);return res.end()}
       return send(200,snapshot());
     }
@@ -74,7 +78,19 @@ export async function openSession(initial=sample) {
       req.setEncoding('utf8');
       for await(const chunk of req){
         data+=chunk;
-        if(data.length>400000)return send(413,{error:'Request too large'});
+        if(data.length>(req.url==='/dxf'?8500000:400000))return send(413,{error:'Request too large'});
+      }
+      if(req.url==='/dxf'){
+        const {text,brief,units,clear}=JSON.parse(data);
+        if(clear){
+          if(attachment?.id!==clear)return send(409,{error:'Attachment has changed.'});
+          attachment=null;
+          return send(200,{cleared:true});
+        }
+        if(typeof brief!=='string'||!brief.trim()||brief.length>3000)return send(400,{error:'Describe the edit first.'});
+        readDXF(text,units);
+        attachment={id:randomBytes(16).toString('hex'),text,brief,units};
+        return send(200,{id:attachment.id});
       }
       send(200,review(JSON.parse(data)));
     }catch(e){send(409,{error:e instanceof SyntaxError?'Invalid request':e.message})}
@@ -86,6 +102,11 @@ export async function openSession(initial=sample) {
   origin='http://127.0.0.1:'+server.address().port;
   return {
     url:origin+'/#'+key,
+    attachment:()=>attachment,
+    publishDXF(id,result){
+      if(!attachment||attachment.id!==id)throw new Error('Read the latest DXF attachment.');
+      attachment.result=result;
+    },
     read(format='report'){
       const info={revision,status,pending:pending?.changes??null};
       if(format==='plan')return {...info,plan};

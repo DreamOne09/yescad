@@ -150,7 +150,7 @@ drawing.onlostpointercapture=drawing.onpointercancel=()=>{
 function dialog(which,title){
   $('title').textContent=title;
   $('close').textContent=which==='sheetPreview'&&inChinese()?'關閉':'Close';
-  for(const id of ['editor','downloads','ai','inventory','sheetPreview'])$(id).hidden=id!==which;
+  for(const id of ['editor','downloads','ai','sheetPreview'])$(id).hidden=id!==which;
   $('modal').showModal();
 }
 $('close').onclick=()=>$('modal').close();
@@ -167,6 +167,15 @@ $('apply').onclick=()=>{
   }catch(e){$('syntax').textContent=e.message}
 };
 $('agents').onclick=()=>{
+  $('agentDXF').hidden=$('dxPanel').hidden;
+  $('agentPlan').hidden=!$('dxPanel').hidden;
+  if(!$('dxPanel').hidden){
+    $('prompt').value=dxShared?'Use YesCAD read_dxf with workspace "shared". Follow my shared request exactly, verify units and targets, then use revise_dxf with the edits. Return the revised DXF, A3 PDF, ZIP and any limitations.':
+      [$('dxRequest').value,'Read my attached DXF with YesCAD read_dxf, verify units and targets, then use revise_dxf. Keep all unrelated geometry. Return the actual revised DXF, A3 PDF, ZIP and a short list of omissions.'].join('\n');
+    $('copy').textContent='Copy request';
+    dialog('ai','Use your DXF with an AI agent');
+    return;
+  }
   $('prompt').value=[
     $('brief').value,
     'Complete this concept using YesCAD. Deliver the finished PDF and ZIP. State any assumptions.',
@@ -186,20 +195,11 @@ $('file').onchange=async()=>{
   const file=$('file').files[0];$('file').value='';
   if(!file)return;
   try{
+    if(!/\.plan$|\.txt$/i.test(file.name))return loadDXFFile(file);
     if(file.size>4000000)throw new Error('Open a file under 4 MB.');
     const text=await file.text();
-    if(!/\.dxf$/i.test(file.name)){
-      commit(text,file.name,selected?.id);
-      return;
-    }
-    const inventory=inspectDxf(text);
-    $('rows').replaceChildren();
-    $('scope').textContent=inventory.scope+' Showing '+Math.min(inventory.layers.length,500)+' of '+inventory.layers.length+' layers.';
-    for(const layer of inventory.layers.slice(0,500)){
-      const tr=$('rows').insertRow();
-      for(const value of [layer.layer,layer.lines,Number(layer.length.toFixed(3)),layer.skipped])tr.insertCell().textContent=value;
-    }
-    dialog('inventory','DXF layer inventory');
+    commit(text,file.name,selected?.id);
+    switchDXF(false);
   }catch(e){error(e.message)}
 };
 $('export').onclick=()=>dialog('downloads','Export drawing');

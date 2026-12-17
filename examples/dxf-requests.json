@@ -1,0 +1,15 @@
+{
+  "en": "Move the rightmost outlet 30 cm left and rename Meeting to Studio.",
+  "zh": "把最右邊的插座往左移 30 公分，將 Meeting 改名為 Studio。",
+  "agent": "臨窗那排三個電源，最靠右的那個往左挪三十公分。圖上 Meeting 的房名改叫 Studio，其他照舊，給我新版工程圖和 PDF。",
+  "edits": [
+    {
+      "ref": "E31",
+      "dxMm": -300
+    },
+    {
+      "ref": "E15",
+      "label": "Studio"
+    }
+  ]
+}

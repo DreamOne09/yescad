@@ -4,7 +4,9 @@ import {join,resolve} from 'node:path';
 import {deliver} from './engine.mjs';
 
 export function completeProject(brief,source,options){
-  const {files,archive,summary}=deliver(brief,source,options);
+  return saveDelivery(deliver(brief,source,options));
+}
+export function saveDelivery({files,archive,summary}){
   // Each request owns a fresh private directory. The model cannot choose a
   // filename or overwrite a user's documents. Only the host sets the root.
   const configured=process.env.YESCAD_OUTPUT_DIR||process.env.NUDGECAD_OUTPUT_DIR;

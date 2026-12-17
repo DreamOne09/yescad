@@ -13,7 +13,9 @@ jobs:
       - run: node --test test.mjs
       - run: rustup target add wasm32-unknown-unknown
       - run: cargo fmt --check
+      - run: cargo test --locked --offline --lib
       - run: cargo clippy --locked --offline --target wasm32-unknown-unknown -- -D warnings
       - run: node build.mjs
       - run: node --test test.mjs
       - run: node acceptance.mjs
+      - run: node dxf-acceptance.mjs

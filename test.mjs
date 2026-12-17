@@ -1,4 +1,5 @@
 import test from 'node:test';
+import './dxf.test.mjs';
 import assert from 'node:assert/strict';
 import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
@@ -97,7 +98,7 @@ test('MCP initializes, lists tools, handles an edit, exports, measures and recov
   const output=index=>replies[index].result.content[0].text;
   assert.equal(replies.length,8);
   assert.equal(replies[0].result.protocolVersion,'2025-06-18');
-  assert.equal(replies[1].result.tools.length,7);
+  assert.equal(replies[1].result.tools.length,9);
   assert.equal(JSON.parse(output(2)).after.power,18610);
   assert.ok(replies[3].result.isError);
   assert.equal(output(4),draft(sample).dxf);

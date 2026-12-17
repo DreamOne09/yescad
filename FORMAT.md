@@ -44,7 +44,7 @@ Both kinds of revision include a fourth extra file, `changes.svg`. Green outline
 
 The JSON report contains point coordinates, individual seat bounds, other normalized object bounds, label anchors, source line numbers, connectivity and per-route lengths in mm. The route CSV has one row per link and the point CSV one per point. A leading hyphen in an ID is protected with an apostrophe in CSV. Every link is counted separately even where it overlaps another.
 
-The DXF uses ASCII R12. Set one unit to one millimetre in the receiving application. Walls are centrelines. Dimension marks consist of lines and text. Non-ASCII space names use their IDs in DXF and full labels in SVG. Separate symbols from path geometry when measuring.
+DXF generated from a `.plan` uses ASCII R12. Set one unit to one millimetre in the receiving application. Walls are centrelines. Dimension marks consist of lines and text. Non-ASCII space names use their IDs in DXF and full labels in SVG. Separate symbols from path geometry when measuring.
 
 | Layer | Geometry |
 | --- | --- |
@@ -53,6 +53,12 @@ The DXF uses ASCII R12. Set one unit to one millimetre in the receiving applicat
 | E-POWER-PT, P-WATER-PT, P-DRAIN-PT | Point symbols and identifiers |
 
 The DXF inventory reads up to 250,000 group pairs and four million characters. The browser limits uploads to 4 MB and shows the first 500 layers. No unit conversion is performed. The inventory counts XY LINE segments in ENTITIES and skips other entities and paper-space lines. Use the schedule for route quantities in YesCAD plans.
+
+## Revising an existing DXF
+
+The [revision workflow](DXF.md) preserves the original DXF version and writes a copy. It reads [drawing units](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-A85E8E67-27CD-4C59-BE61-4DC9FADBE74A.htm) from `$INSUNITS` or requires confirmation before a unitless move. Offsets in whole millimetres are divided by the number of millimetres per source unit.
+
+Each selected object is translated by modifying coordinate values in place. For [INSERT](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm), this includes the reference and its following ATTRIB placements. For straight [LWPOLYLINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm) geometry, all vertices move. LINE endpoints and TEXT alignment coordinates move together. MTEXT direction vectors stay fixed. A plain label replacement edits group 1. The Rust writer accepts just the specified value lines, and the caller reparses the result and checks every line against the change list.
 
 ## References
 
