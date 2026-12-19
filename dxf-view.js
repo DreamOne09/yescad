@@ -3,7 +3,7 @@ import {vectorPDF} from './pdf.js';
 
 // A review plot, independent of the original file's layouts and plot styles.
 // Keep marks in a second SVG. Never put them back into the source drawing.
-function dxfShapes(doc){
+export function dxfShapes(doc){
   const shapes=[],skipped=new Map(Object.entries(doc.omitted));
   let budget=100000,visits=0;
   const skip=kind=>skipped.set(kind,(skipped.get(kind)||0)+1);
@@ -79,6 +79,7 @@ function dxfFit(sets){
   return ([x,y])=>[+(550+(x-(l+r)/2)*scale).toFixed(3),+(316-(y-(t+b)/2)*scale).toFixed(3),scale];
 }
 function dxfPaint(layer){
+  if(/COL|OBST|KEEP[-_ ]?OUT|NO[-_ ]?WIRE|柱|禁佈線/i.test(layer))return ['#c75b28',3];
   if(/^(?:E-)?(?:WIRE|CIRCUIT|WIRING|配線)/i.test(layer))return ['#9a5ba8',2];
   if(/^(E-|ELEC)|POWER|OUTLET|SOCKET/i.test(layer))return ['#bd471a',1.8];
   if(/WALL|STRUCT/i.test(layer))return ['#122631',3.4];
@@ -87,7 +88,7 @@ function dxfPaint(layer){
   return ['#324955',1.45];
 }
 function dxfXml(s){return s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')}
-function dxfRender(set,fit,changed=new Set(),old=null){
+function dxfRender(set,fit,changed=new Set(),old=null,detours=new Set()){
   const svg=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 632" role="img" aria-label="DXF model space review"><rect width="1100" height="632" fill="white"/>'];
   const ops=['q 1 0 0 -1 46 737 cm 1 J 1 j'],regions=new Map();
   function include(ref,x,y,u=x,v=y){
@@ -112,7 +113,9 @@ function dxfRender(set,fit,changed=new Set(),old=null){
       return;
     }
     const line=s.dot?[[x-3,y],[x+3,y],[x,y],[x,y-3],[x,y+3]]:coords;
-    svg.push('<polyline points="'+line.map(([a,b])=>a+','+b).join(' ')+'" stroke="'+col+'" fill="none" stroke-width="'+width+'"'+(ghost?' stroke-dasharray="5 4"':'')+'/>');
+    const routed=!ghost&&detours.has(s.ref);
+    svg.push('<polyline points="'+line.map(([a,b])=>a+','+b).join(' ')+'" stroke="'+col+'" fill="none" stroke-width="'+(routed?3.4:width)+'"'+(ghost?' stroke-dasharray="5 4"':'')+(routed?' data-change="'+s.ref+'"':'')+'/>');
+    if(routed)for(const [u,v] of line.slice(1,-1))svg.push('<circle cx="'+u+'" cy="'+v+'" r="4.5" fill="'+col+'"/>');
     if(!ghost){
       ops.push(rgb+' RG '+width+' w '+line.map(([a,b],i)=>a+' '+b+(i?' l':' m')).join(' ')+' S');
       if(selected)for(const [a,b] of line)include(s.ref,a,b);
@@ -120,7 +123,7 @@ function dxfRender(set,fit,changed=new Set(),old=null){
   }
   if(old)for(const s of old.shapes)if(changed.has(s.ref))paint(s,true);
   for(const s of set.shapes)paint(s,false);
-  for(const [ref,[x,y,u,v]] of regions)
+  for(const [ref,[x,y,u,v]] of regions)if(!detours.has(ref))
     svg.push('<rect data-change="'+ref+'" x="'+(x-8)+'" y="'+(y-8)+'" width="'+(u-x+16)+'" height="'+(v-y+16)+'" stroke="#00765e" fill="#19b894" fill-opacity=".10" stroke-width="2"/>');
   svg.push('</svg>');ops.push('Q');
   return {svg:svg.join(''),ops,regions};
@@ -129,16 +132,17 @@ export function dxfPreview(doc){
   const set=dxfShapes(doc);
   return {svg:dxfRender(set,dxfFit([set])).svg,skipped:set.skipped};
 }
-export function dxfSheets(doc,updated,changes){
+export function dxfSheets(doc,updated,changes,proposal){
   const base=dxfShapes(doc),next=dxfShapes(updated),fit=dxfFit([base,next]);
   const original=dxfRender(base,fit),final=dxfRender(next,fit);
-  const marked=dxfRender(next,fit,new Set(changes.map(c=>c.ref)),base);
+  const detours=new Set(changes.filter(c=>c.rerouted).map(c=>c.ref));
+  const marked=dxfRender(next,fit,new Set(changes.map(c=>c.ref)),base,detours);
   if(changes.some(c=>!marked.regions.has(c.ref)))throw new Error('One edited object could not be drawn in the review. No files written.');
   // Use the same frame for each tab. Centre on the user-selected symbols,
   // even if the attached wire reaches across the entire floor.
   let x1=Infinity,y1=Infinity,x2=-Infinity,y2=-Infinity;
-  for(const c of changes)if(c.from){
-    const [a,b,u,v]=marked.regions.get(c.ref),[x,y]=fit(c.from);
+  for(const c of changes)if(c.from||c.rerouted){
+    const [a,b,u,v]=marked.regions.get(c.ref),[x,y]=fit(c.from??c.before[0]);
     x1=Math.min(x1,a,x);y1=Math.min(y1,b,y);
     x2=Math.max(x2,u,x);y2=Math.max(y2,v,y);
   }
@@ -152,5 +156,7 @@ export function dxfSheets(doc,updated,changes){
     '0.85 0.89 0.88 RG 1 w 45 92 m 1146 92 l S','0.07 0.15 0.19 rg',
     text(46,65,changes.length+' edited object'+(changes.length===1?'':'s')+'    /    '+doc.entities.length+' source objects    /    Units: '+(doc.unit||'unknown')+'    /    '+count+' plot omission'+(count===1?'':'s'),14,'B'),
     text(46,38,'Partial review only. Check the revised DXF for original layers, plot styles, unsupported objects and dimensions. Not for construction.',12)];
-  return {original:original.svg,final:final.svg,marked:marked.svg,skipped:next.skipped,detail,pdf:vectorPDF(ops,true)};
+  const rejected=proposal?dxfRender(dxfShapes(proposal),fit,detours,null,detours).svg
+    .replaceAll('#008168','#cf3b18').replaceAll('#00765e','#cf3b18').replaceAll('#19b894','#ff7244'):undefined;
+  return {original:original.svg,final:final.svg,marked:marked.svg,rejected,skipped:next.skipped,detail,pdf:vectorPDF(ops,true)};
 }

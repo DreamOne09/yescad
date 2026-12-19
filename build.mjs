@@ -12,7 +12,7 @@ const demo = JSON.stringify(source('examples/office.plan')).replaceAll('<','\\u0
 const inline = file => source(file).replace(/^import .*;\n/gm,'').replace(/^export function /gm,'function ');
 const core = [
   inline('bridge.js'),inline('tools.js'),inline('pdf.js'),inline('briefs.js'),inline('layout.js'),inline('storage.js'),inline('delivery.js'),
-  inline('dxf-reader.js'),inline('wiring.js'),inline('dxf-edit.js'),inline('dxf-view.js'),inline('dxf-package.js'),
+  inline('dxf-reader.js'),inline('wiring.js'),inline('route-dxf.js'),inline('routing.js'),inline('dxf-edit.js'),inline('dxf-view.js'),inline('dxf-package.js'),
   "const draft = makeEngine(Uint8Array.from(atob('"+wasm.toString('base64')+"'),c=>c.charCodeAt(0)));",
   'const {movePoint,schedule,inspectDxf,batch} = makeTools(draft);',
   'const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch);',
@@ -21,6 +21,8 @@ const core = [
   'exampleBriefs.storage = '+source('examples/custom-briefs.json').trim().replaceAll('<','\\u003c')+';',
   'const dxfExample = '+JSON.stringify(read('examples/retrofit.dxf','utf8')).replaceAll('<','\\u003c')+';',
   'const wireExample = '+JSON.stringify(read('examples/wiring.dxf','utf8')).replaceAll('<','\\u003c')+';',
+  'const routeExample = '+JSON.stringify(read('examples/routing.dxf','utf8')).replaceAll('<','\\u003c')+';',
+  'const clashExample = '+JSON.stringify(read('examples/conflict.dxf','utf8')).replaceAll('<','\\u003c')+';',
   source('app.js'),source('review.js'),source('dxf-app.js')
 ].join('\n');
 save('docs/index.html',source('web.html')

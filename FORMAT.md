@@ -60,6 +60,8 @@ The [revision workflow](DXF.md) preserves the original DXF version and writes a 
 
 Each selected object is translated by modifying coordinate values in place. For [INSERT](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-28FA4CFB-9D5E-4880-9F11-36C97578252F.htm), this includes the reference and its following ATTRIB placements. For straight [LWPOLYLINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm) geometry, all vertices move. LINE endpoints and TEXT alignment coordinates move together. MTEXT direction vectors stay fixed. A plain label replacement edits group 1. The Rust writer accepts just the specified value lines, and the caller reparses the result and checks every line against the change list.
 
+For a [verified detour](ROUTING.md), YesCAD replaces only the geometry of selected wire records after normal scalar edits. A simple [LINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-FCEF5726-53AE-4C43-B4EA-C84EB8686A66.htm) may become an open [LWPOLYLINE](https://help.autodesk.com/cloudhelp/2024/ENU/AutoCAD-DXF/files/GUID-748FC305-F3F2-4F74-825A-61F04D757A50.htm) with the same handle, owner and layer. The writer updates the subclass, vertex count and coordinate pairs. It reparses and checks the resulting records and repeats the conflict scan before delivery.
+
 ## References
 
 The renderer follows the published [DXF group code conventions](https://help.autodesk.com/cloudhelp/2026/ENU/AutoCAD-DXF/files/GUID-89CB823D-614D-4D1E-8204-568EC72DF869.htm). The local server implements a subset of [MCP tools over stdio](https://modelcontextprotocol.io/specification/2025-06-18/server/tools).

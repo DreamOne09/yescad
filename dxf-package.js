@@ -9,29 +9,32 @@ export function describeDXFChange(c){
   if(c.label!==undefined)description.push(c.oldLabel+' → '+c.label);
   return description.join('  ·  ');
 }
-export function reviseDXF(draft,doc,brief,edits,prior){
+export function reviseDXF(draft,doc,brief,edits,prior,options={}){
   if(prior&&(prior.text!==doc.text||prior.unit&&prior.unit!==doc.unit))throw new Error('Revision does not match the drawing.');
   const revision=(prior?.history.length??0)+1;
   if(revision>50)throw new Error('Save this drawing and start another session after 50 edits.');
-  const {updated,changes,changedFields,wires,unmatched}=editDXF(draft,doc,brief,edits,prior?.focus);
-  const sheets=dxfSheets(doc,updated,[...changes,...wires]);
+  const {updated,changes,changedFields,wires,unmatched,routing,proposal}=editDXF(draft,doc,brief,edits,prior?.focus,options);
+  const sheets=dxfSheets(doc,updated,[...changes,...wires],proposal);
   const omitted=Object.entries(sheets.skipped).map(([key,count])=>key+' ('+count+')').join(', ')||'none';
   const notes=[
     'The original is included byte for byte. Only the listed model-space fields changed.',
     'Units: '+(doc.unit||'unknown')+' ('+doc.unitSource+'). Coordinates below use drawing units. Offsets use mm.',
     'Plot omissions: '+omitted+'. Omitted geometry stays in the DXF.',
     'The PDF and SVG are simplified XY reviews. Text placement, fonts, line types and plot styles can differ.',
-    ...(wires.length?['Updated '+wires.length+' wire objects. Check the reported vertices and lengths. Independent dimensions, layouts and schedules stay unchanged. No engineering or collision checks.',
+    ...(routing?['XY routing review at '+routing.clearanceMm+' mm drawing margin. '+routing.detected.length+' candidate conflicts, '+routing.repairs.length+' rerouted paths, '+routing.conflicts.length+' remaining conflicts, '+routing.skipped.length+' skipped objects.',
+      'The margin is a drawing preference. Verify clearances, dimensions and connectivity in CAD. No electrical or code checks.',
+      ...(routing.repairs.length?['conflict.svg shows the rejected path for comparison. Use revised.dxf for the edited geometry.']:[])]:[]),
+    ...(wires.length?['Updated '+wires.length+' wire objects. Check the reported vertices and lengths. Independent dimensions, layouts and schedules stay unchanged.',
       ...wires.map(w=>w.ref+' '+w.layer+' '+w.beforeMm+' -> '+w.afterMm+' mm'+(w.direct?' (direct diagonal, check routing)':''))]:
-      ['No automatic updates to separate wiring, attached dimensions, layouts or schedules. No engineering or collision checks.']),
+      ['No changes to separate wiring, attached dimensions, layouts or schedules.']),
     ...(unmatched.length?['No recognized wire endpoint at '+unmatched.join(', ')+'. Check the source drawing.']:[]),
     'Review the revised DXF in the originating CAD application before use. Not for construction.'
   ];
   const moved=changes.filter(c=>c.dxMm||c.dyMm);
-  const focus=moved.length===1?moved[0].ref:null;
+  const focus=moved.length===1?moved[0].ref:!changes.length?prior?.focus??null:null;
   const summary={mode:'dxf-revision',unit:doc.unit,unitSource:doc.unitSource,version:doc.version,
-    sourceObjects:doc.entities.length,revision,focus,changedFields,changes,wires,unmatched,omitted:sheets.skipped,notes};
-  const record={revision,changes,wires:wires.map(({ref,beforeMm,afterMm,deltaMm})=>({ref,beforeMm,afterMm,deltaMm})),unmatched};
+    sourceObjects:doc.entities.length,revision,focus,changedFields,changes,wires,unmatched,routing,omitted:sheets.skipped,notes};
+  const record={revision,changes,wires:wires.map(({ref,beforeMm,afterMm,deltaMm,rerouted})=>({ref,beforeMm,afterMm,deltaMm,rerouted})),unmatched};
   const state={initial:prior?.initial??doc.text,text:updated.text,unit:doc.unit,focus,history:[...(prior?.history??[]),record]};
   const csvCell=v=>{
     if(typeof v==='number')return String(v);
@@ -45,6 +48,7 @@ export function reviseDXF(draft,doc,brief,edits,prior){
     'changes.csv':rows.map(r=>r.map(csvCell).join(',')).join('\r\n')+'\r\n',
     'report.json':JSON.stringify(summary,null,2)+'\n',
     'NOTES.txt':['YesCAD   /   DXF revision','',...changes.map(describeDXFChange),'',...notes].join('\n')+'\n'};
+  if(sheets.rejected)files['conflict.svg']=sheets.rejected;
   if(wires.length){
     const lengths=[['ref','layer','outlets','before_mm','after_mm','delta_mm','direct_diagonal'],
       ...wires.map(w=>[w.ref,w.layer,w.outlets.join(' | '),w.beforeMm,w.afterMm,w.deltaMm,w.direct])];

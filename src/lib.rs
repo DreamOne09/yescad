@@ -1,5 +1,6 @@
 pub mod dxf;
 mod render;
+pub mod route;
 pub mod wire;
 use render::Drawing;
 use std::collections::{BTreeMap, BTreeSet};

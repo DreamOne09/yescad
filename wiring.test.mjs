@@ -80,7 +80,8 @@ test('a pinned bend remains fixed and does not shift a branch',()=>{
 });
 test('nearby endpoints and non-electrical layers are never pulled in',()=>{
   const d=drawing(line(0,100,99.999,100)+line(100,100,200,100,'A-WALL')+line(100,100,200,100,'E-POWER-PT'));
-  const result=move(d,20);
+  assert.throws(()=>move(d,20),/A-WALL/);
+  const result=move(d,0,100);
   assert.equal(result.wires.length,0);
   assert.deepEqual(result.unmatched,['E1']);
   assert.equal(result.changedFields,1);

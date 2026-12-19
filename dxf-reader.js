@@ -69,6 +69,7 @@ export function readDXF(text,units){
     if(key===999)continue;
     if(ended)dxfFail('Unexpected records after EOF.');
     if(key===0){
+      if(record)record.end=i;
       record=null;
       if(value==='SECTION'){
         if(section||lines[i+2]?.trim()!=='2')dxfFail('Invalid DXF section.');
@@ -86,7 +87,7 @@ export function readDXF(text,units){
         ended=true;
       }else if(['ENTITIES','BLOCKS','TABLES'].includes(section)){
         if(!value||value.length>80)dxfFail('Invalid DXF entity type.');
-        record={type:value,section,fields:new Map(),attrs:[]};
+        record={type:value,section,start:i,fields:new Map(),attrs:[]};
         records.push(record);
       }
     }else if(section==='HEADER'){

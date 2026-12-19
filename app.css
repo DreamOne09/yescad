@@ -53,6 +53,13 @@ body.dxfMode .mainbar,body.dxfMode .work,body.dxfMode #error{display:none}
 #dxWire{display:flex;gap:8px 20px;flex-wrap:wrap;align-items:center;border-top:1px solid var(--edge);padding:13px 16px;background:#f0faf5;color:#145c4d;font-size:14px}
 #dxWire strong{font:600 14px var(--mono)}
 #dxWire[data-alert=true]{background:#fff6e9;color:#803611}
+#dxRule{gap:6px;flex-wrap:wrap;font-size:13px}
+#dxMargin{width:68px;border:1px solid #9ab3b0;background:white;font:14px var(--mono);padding:8px 3px}
+#dxRepair{padding:8px;font-size:13px;color:#126448;flex:auto}
+#dxRouteCheck{background:#ecf8f1;border-bottom:1px solid #c6e4d9;color:#0c5a46;padding:12px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px}
+#dxRouteCheck[data-alert=true]{background:#fff5ea;color:#913511;border-color:#f1caa6}
+#dxRouteCheck strong{font-size:15px}
+#dxTabs #dxBlocked[aria-pressed=true]{color:#912e0d;background:#ffdec1;border-color:#eea373}
 #dxHelp,#dxPrivacy,#dxCaution{color:var(--muted)}
 #dxSend{width:100%;background:var(--lime);margin-bottom:8px}
 .dxActions,#dxTabs{display:flex;gap:6px;flex-wrap:wrap}

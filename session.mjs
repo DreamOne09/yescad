@@ -85,7 +85,7 @@ export async function openSession(initial=sample) {
         if(data.length>(req.url==='/dxf'?8500000:400000))return send(413,{error:'Request too large'});
       }
       if(req.url==='/dxf'){
-        const {text,brief,units,clear}=JSON.parse(data);
+        const {text,brief,units,clear,clearanceMm=50}=JSON.parse(data);
         if(clear){
           if(attachment?.id!==clear)return send(409,{error:'Attachment has changed.'});
           attachment=null;
@@ -93,7 +93,8 @@ export async function openSession(initial=sample) {
         }
         if(typeof brief!=='string'||!brief.trim()||brief.length>3000)return send(400,{error:'Describe the edit first.'});
         readDXF(text,units);
-        attachment={id:randomBytes(16).toString('hex'),text,brief,units,results:[]};
+        if(!Number.isInteger(clearanceMm)||clearanceMm<0||clearanceMm>5000)return send(400,{error:'Invalid drawing margin.'});
+        attachment={id:randomBytes(16).toString('hex'),text,brief,units,clearanceMm,results:[]};
         return send(200,{id:attachment.id});
       }
       send(200,review(JSON.parse(data)));

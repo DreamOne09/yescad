@@ -1,8 +1,20 @@
 # YesCAD
 
-**Move an outlet. The wiring follows. Keep revising in the same chat.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. [MIT licensed](LICENSE).
+**Move an outlet. Route the wire around a column. Get an editable DXF back.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. [MIT licensed](LICENSE).
 
-[**Try two edits →**](https://dreamone09.github.io/yescad/?example=wiring) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
+[**Try auto-routing →**](https://dreamone09.github.io/yescad/?example=routing) · [Fix an existing conflict](https://dreamone09.github.io/yescad/?example=conflict) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
+
+> Move P03 left 160 cm. If the cable runs through the column, take it around the column and send me the new drawing.
+
+[![The wire from DB-1 detours around column C1 to reach the moved outlet](examples/routing-preview.png)](https://dreamone09.github.io/yescad/?example=routing)
+
+[Input DXF](examples/routing.dxf) · [Routed DXF](examples/routed.dxf) · [A3 review PDF](examples/Routing-review.pdf) · [Delivery ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Routing.zip)
+
+Select **Conflict** to see the proposed wire crossing C1. **Changes** shows the detour. In this synthetic workshop, the panel stays fixed and the new path clears the column by 51 mm using a 50 mm example margin. The final DXF was reopened and checked independently.
+
+**Already have a clash?** Open the [second drawing](https://dreamone09.github.io/yescad/?example=conflict) and choose **Fix wiring**. You can also ask a connected agent to check and repair the entire drawing. Ordinary outlet moves automatically repair affected wires. The public demo uses local rules. [How routing works and what it checks](ROUTING.md).
+
+## Keep revising in the same chat
 
 > Move the rightmost outlet 30 cm left.
 >
@@ -10,13 +22,13 @@
 
 [![YesCAD showing a shifted outlet, its updated wiring and the change in length](examples/wiring-preview.png)](https://dreamone09.github.io/yescad/?example=wiring)
 
-[Original DXF](examples/wiring.dxf) · [First revision](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Wiring-R01.zip) · [Second revision](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Wiring-R02.zip) · [Final DXF](examples/wiring-revised.dxf) · [A3 review PDF](examples/Wiring-review.pdf)
+[Original DXF](examples/wiring.dxf) · [First revision](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R01.zip) · [Second revision](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R02.zip) · [Final DXF](examples/wiring-revised.dxf) · [A3 review PDF](examples/Wiring-review.pdf)
 
 The second request acts on the same outlet in the latest drawing. Its tag and wire endpoint stay together. The bend slides while the panel stays fixed. The affected run goes from **2,950 to 2,650 to 2,600 mm**. Try **Zoom to edit** to compare the detail across tabs.
 
 **In chat**, attach the file once to an AI agent with YesCAD connected. Continue in the same conversation. **In the browser**, use the suggested second request or type your own. The public demo uses local rules. [See the verified two-turn example and how wire matching works](WIRING.md).
 
-Automatic updates cover exact endpoint connections to named outlet blocks on recognized 2D wire paths. Unmatched outlets and new diagonals are flagged. Check the drawing in CAD. This release does not infer circuits or route around obstacles.
+Automatic updates cover exact endpoint connections to named outlet blocks on recognized 2D wire paths. Unmatched outlets and new diagonals are flagged. Verify the drawing in CAD. YesCAD does not infer electrical circuits.
 
 ## Revise an existing DXF
 
@@ -24,7 +36,7 @@ Automatic updates cover exact endpoint connections to named outlet blocks on rec
 
 [![Original office drawing with the two requested changes highlighted in green](examples/dxf-preview.png)](https://dreamone09.github.io/yescad/?example=dxf)
 
-[Original DXF](examples/retrofit.dxf) · [Revised DXF](examples/revised.dxf) · [A3 review PDF](examples/DXF-review.pdf) · [Download both drawings and changes](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/DXF-revision.zip)
+[Original DXF](examples/retrofit.dxf) · [Revised DXF](examples/revised.dxf) · [A3 review PDF](examples/DXF-review.pdf) · [Download both drawings and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/DXF-revision.zip)
 
 **Try it in your browser.** Compare **Original**, **Changes** and **Revised**, or drop in a text DXF up to 4 MB. Type a move or a simple text change in English or Traditional Chinese. **Download ZIP** includes the untouched original, revised DXF, three SVGs, a PDF and change records. The public page uses local rules and keeps files on your device.
 
@@ -38,7 +50,7 @@ In this [second office example](examples/make-retrofit.py) there are no connecte
 
 [![YesCAD comparing two new storage cabinets with the original 18-seat classroom](examples/compare.png)](https://dreamone09.github.io/yescad/?example=storage)
 
-[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Classroom-storage.zip)
+[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-storage.zip)
 
 **Try it in your browser.** [Open the cabinet example](https://dreamone09.github.io/yescad/?example=storage) and choose **Preview**. Switch between **Original**, **Changes** and **Final**. The A3 PDF shows the clean drawing. **Download ZIP** gives you both plans, the marked SVG, change summaries and the other drawing files. Closing the preview leaves your work untouched.
 
@@ -48,10 +60,10 @@ In this [second office example](examples/make-retrofit.py) there are no connecte
 
 | Ask for | What you can check | Download |
 | --- | --- | --- |
-| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Office-16.zip) |
-| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Classroom-18.zip) |
-| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Classroom-revision.zip) |
-| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Classroom-storage.zip) |
+| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Office-16.zip) |
+| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-18.zip) |
+| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-revision.zip) |
+| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-storage.zip) |
 
 [Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check site dimensions and engineering requirements independently.
 
@@ -93,6 +105,9 @@ node cli.mjs move example E04 1200 0
 node cli.mjs examples/office.plan report
 node cli.mjs inspect examples/revision.dxf
 node cli.mjs objects examples/retrofit.dxf
+node cli.mjs check-dxf examples/conflict.dxf 50
+node cli.mjs repair examples/conflict.dxf 50
+node cli.mjs revise examples/routing.dxf "Move P03 left 160 cm"
 node cli.mjs revise examples/retrofit.dxf "Move the rightmost outlet 30 cm left and rename Meeting to Studio."
 node cli.mjs deliver "Finish a 12-person office layout with one meeting room and a pantry"
 node cli.mjs deliver "Design a 12 x 9 m classroom for 18 students in 3 rows with a 1.4 m centre aisle"
@@ -157,7 +172,7 @@ The local review server starts only on `open_workspace`, listens on 127.0.0.1 an
 - **Drafting.** Orthogonal walls, doors, windows, furniture, labels, points and routed links. The editor supports dragging, coordinate entry, changes to the last moved point and 30 undo steps. Export a `.plan` before closing the page.
 - **Exchange.** SVG, layered ASCII R12 DXF, route CSV and JSON. Open exported DXFs in millimetres. Use the editable plan for future revisions.
 - **Existing drawings.** Move supported XY objects and rename simple labels in text DXFs. A separate inventory counts model-space LINE lengths in source units. Previews simplify or omit unsupported geometry. No DWG, PDF or scan input. [Supported operations](DXF.md#limits).
-- **Engineering limits.** For design conversations only. Lines may overlap or cross walls. No obstacle routing, elevations, slope, clearance, load calculations, material allowances or code checks. Do not use these numbers for procurement or construction.
+- **Engineering limits.** Routing checks recognized 2D DXF objects and layers. Unrecognized obstacles, custom symbols and other views can be missed. No elevation, slope, load, material or code checks. Review drawings and quantities independently before any field use.
 
 ## Upgrading from NudgeCAD
 
@@ -177,4 +192,4 @@ The build uses Rust stable and Node.js 20+. It produces `dist/yescad.wasm` and a
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/yescad/issues) of a change you want to automate.
 
-Community v0.7.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.8.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

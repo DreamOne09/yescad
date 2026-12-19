@@ -1,7 +1,7 @@
 // Replay the host's interpretation against an independent ezdxf drawing.
 import {spawn} from 'node:child_process';
 import {createInterface} from 'node:readline';
-import {readFileSync as read,mkdtempSync,writeFileSync} from 'node:fs';
+import {readFileSync as read,mkdtempSync,mkdirSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -10,6 +10,7 @@ import assert from 'node:assert/strict';
 import {readDXF,draft,reviseDXF} from './engine.mjs';
 
 const root=process.argv[2]?resolve(process.argv[2]):mkdtempSync(join(tmpdir(),'yescad-existing-'));
+mkdirSync(root,{recursive:true});
 process.chdir(fileURLToPath(new URL('.',import.meta.url)));
 const original=read('examples/retrofit.dxf');
 const doc=readDXF(original.toString('utf8'));
@@ -90,5 +91,29 @@ try{
     writeFileSync(join(root,name),bytes,{flag:'wx'});
   }
   console.log('Two connected turns match both local languages. Wiring-R02.zip',createHash('sha256').update(archive2).digest('hex'));
+  const area=await call('read_dxf',{filename:'routing.dxf'});
+  assert.equal(area.routing.conflicts.length,0);
+  const target=area.objects.find(o=>o.outlet&&o.attributes[0][1]==='P03');
+  const routed=await call('revise_dxf',{document:area.document,brief:'把 P03 往左挪 1.6 公尺，遇到柱子就繞開，幫我改好出圖。',
+    edits:[{ref:target.ref,dxMm:-1600}]});
+  assert.equal(routed.summary.routing.detected.length,1);
+  assert.equal(routed.summary.routing.repairs.length,1);
+  assert.deepEqual(routed.summary.routing.conflicts,[]);
+  assert.deepEqual((await call('read_dxf',{document:routed.document})).routing.conflicts,[]);
+  const raw=read('examples/routing.dxf','utf8');
+  const final=read(routed.files['YesCAD.zip']);
+  for(const brief of ['Move P03 left 160 cm.','把 P03 往左移 160 公分。']){
+    assert.ok(final.equals(Buffer.from(reviseDXF(draft,readDXF(raw),brief).archive)));
+  }
+  const clashing=await call('read_dxf',{filename:'conflict.dxf'});
+  assert.equal(clashing.routing.conflicts.length,1);
+  const repaired=await call('revise_dxf',{document:clashing.document,brief:'Please check and repair the existing cable route.',routing:'all'});
+  assert.deepEqual(repaired.summary.wires[0].after,routed.summary.wires[0].after);
+  const fixed=read(repaired.files['YesCAD.zip']);
+  for(const [name,bytes] of [['Routing.zip',final],['Repair.zip',fixed],['Routing-review.pdf',read(routed.files['overview.pdf'])],['routed.dxf',read(routed.files['revised.dxf'])]]){
+    writeFileSync(join(root,name),bytes,{flag:'wx'});
+  }
+  console.log('Routing.zip',createHash('sha256').update(final).digest('hex'));
+  console.log('Repair.zip',createHash('sha256').update(fixed).digest('hex'));
   console.log('Results',root);
 }finally{processMCP.stdin.end()}

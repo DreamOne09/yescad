@@ -15,6 +15,15 @@ export function makeEngine(binary) {
   }
   draft.wireBend=core.wire_bend;
   draft.wireLength=core.wire_length;
+  draft.route=(a,b,gap,boxes)=>{
+    const ptr=core.route_buffer(boxes.length);
+    if(!ptr)throw new Error('Routing limit. Isolate the work area to at most 128 obstacle rectangles.');
+    new Float64Array(core.memory.buffer,ptr,5+boxes.length*4).set([...a,...b,gap,...boxes.flat()]);
+    const count=core.search_route();
+    if(!count)return null;
+    const result=new Float64Array(core.memory.buffer,core.route_result(),count);
+    return Array.from({length:count/2},(_,i)=>[result[2*i],result[2*i+1]]);
+  };
   draft.patchDXF=(source,edits)=>{
     const bytes=encoder.encode(source);
     const instructions=encoder.encode(edits.map(({line,op,value})=>[line,op,value].join('\t')).join('\n'));

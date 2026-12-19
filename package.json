@@ -1,6 +1,6 @@
 {
   "name": "yescad",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true, "license": "MIT",
   "description": "From a brief to editable drawings. Local 2D CAD for people and AI agents.",
   "type": "module",

@@ -1,5 +1,6 @@
 import {readDXF,dxfCoords,dxfLabel,dxfValue} from './dxf-reader.js';
 import {dxfOutlet,followWires,verifyWires} from './wiring.js';
+import {routeDrawing} from './routing.js';
 
 function exactlyOne(items,name){
   if(items.length!==1)throw new Error(items.length?'Multiple matches for '+name+'. Specify the location or label.':'No exact match for '+name+'.');
@@ -61,10 +62,13 @@ export function dxfIntent(doc,brief,focus){
     return dxfTargets(doc,target,focus).map(e=>({ref:e.ref,...(/left|right|左|右/i.test(direction)?{dxMm:delta}:{dyMm:delta})}));
   });
 }
-export function editDXF(draft,doc,brief,edits,focus){
+export function editDXF(draft,doc,brief,edits,focus,options={}){
   if(typeof brief!=='string'||!brief.trim()||brief.length>3000)throw new Error('Describe the change in 1–3000 characters.');
-  const requests=edits??dxfIntent(doc,brief,focus);
-  if(!Array.isArray(requests)||!requests.length||requests.length>128)throw new Error('Supply 1–128 edits.');
+  const instruction=brief.trim().replace(/[.。]$/,'');
+  const moveOnly=instruction.replace(/(?:\s+and\s+|[,，；;]\s*|並)(?:check and fix wiring|fix wiring|repair wiring|檢查並修正配線|修正配線)$/i,'');
+  const repair=options.routing==='all'||(!edits&&/^(?:check and fix wiring|fix wiring|repair wiring|檢查並修正配線|修正配線)$/i.test(instruction));
+  const requests=edits??(repair?[]:dxfIntent(doc,moveOnly,focus));
+  if(!Array.isArray(requests)||(!requests.length&&!repair)||requests.length>128)throw new Error('Supply 1–128 edits.');
   const patches=[],changes=[],seen=new Set();
   const entities=new Map(doc.entities.map(e=>[e.ref,e]));
   for(const move of requests){
@@ -105,7 +109,7 @@ export function editDXF(draft,doc,brief,edits,focus){
     changes.push(change);
   }
   const {wires,unmatched}=followWires(draft,doc,changes,patches);
-  const text=draft.patchDXF(doc.text,patches);
+  const text=patches.length?draft.patchDXF(doc.text,patches):doc.text;
   const updated=readDXF(text,doc.unit??undefined);
   verifyWires(updated,wires);
   const before=doc.text.split('\n'),after=text.split('\n');
@@ -123,5 +127,6 @@ export function editDXF(draft,doc,brief,edits,focus){
     c.to=[p.x,p.y];
     if(c.label!==undefined&&dxfValue(e,1)!==c.label)throw new Error('Text verification failed.');
   }
-  return {updated,changes,changedFields:patches.length,wires,unmatched};
+  const routed=routeDrawing(draft,doc,updated,wires,changes,options.clearanceMm,repair||(!edits&&moveOnly!==instruction));
+  return {...routed,changes,changedFields:patches.length,wires,unmatched};
 }

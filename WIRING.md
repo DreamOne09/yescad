@@ -11,8 +11,8 @@ The rightmost outlet in this example is P03. Its insertion point and MARK attrib
 | Drawing | P03 in mm | Bend in mm | DB-1 in mm | Length of the edited path |
 | --- | --- | --- | --- | ---: |
 | [Original](examples/wiring.dxf) | 10600, 6800 | 10600, 6000 | 8450, 6000 | 2950 mm |
-| [R01 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Wiring-R01.zip) | 10300, 6800 | 10300, 6000 | 8450, 6000 | 2650 mm |
-| [R02 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.7.0/Wiring-R02.zip) | 10300, 6750 | 10300, 6000 | 8450, 6000 | 2600 mm |
+| [R01 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R01.zip) | 10300, 6800 | 10300, 6000 | 8450, 6000 | 2650 mm |
+| [R02 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R02.zip) | 10300, 6750 | 10300, 6000 | 8450, 6000 | 2600 mm |
 
 ## Use it with an agent
 
@@ -34,7 +34,7 @@ One session supports 50 successful revisions. Reopen the latest DXF to start a f
 - A named INSERT containing a socket, outlet, receptacle or 插座 identifier is a candidate. The block insertion point must equal the endpoint of an open wire in model-space XY. Nearby lines and symbols with a connection port away from the insertion point require separate review.
 - Supported wires are flat LINEs and open LWPOLYLINEs made of straight segments. Recognized layer examples include `E-WIRE`, `E-POWER`, `EL-WIRING`, `E-CIRCUIT`, `配線` and `電力配線`. The [layer matcher](wiring.js) lists the exact naming patterns. Custom names, closed outlines, arcs, nested geometry and unrelated layers are outside automatic matching.
 - The matching endpoint follows the outlet. A free perpendicular elbow on the same layer slides along its other leg. Both representations of a shared LINE endpoint change together. The next node stays fixed. A straight run without a movable elbow can become diagonal. Check the `direct` flag in the report and the browser warning.
-- Unmatched outlets are reported and move without a wire update. A recognized locked or hidden wire, ambiguous shared terminal, or collapsed or reversed leg blocks the edit. The engine does not infer circuits, create new bends, calculate cable requirements, prevent all crossings or avoid walls. Verify connections and dimensions in the source CAD application before use.
+- Unmatched outlets are reported and move without a wire update. A recognized locked or hidden wire, ambiguous shared terminal, or collapsed or reversed leg blocks the edit. [Automatic routing](ROUTING.md) can add bends to resolve detected clashes. Verify connections and dimensions in the source CAD application before use.
 
 The [delivery set](DXF.md#deliverables) adds `wiring.csv` when wires change. Lengths are XY lengths of affected entities, in mm. The set of changed entities can differ between turns. Use `report.json` to review their vertices in drawing units. From the second turn, `initial.dxf` preserves the first upload, `original.dxf` holds the immediately preceding drawing and `revised.dxf` holds the latest copy. `history.json` records edits and length deltas without storing the chat transcript.
 
@@ -44,4 +44,4 @@ Run `node --test test.mjs` and `node dxf-acceptance.mjs`. The latter replays two
 
 For a second check with ezdxf and pypdf installed, run `python verify_wiring.py PATH` with the result directory printed by the acceptance script. It reopens the [synthetic fixture](examples/make-wiring.py) and both outputs, audits the drawings, verifies all 40 model-space handles, measures both wire runs and checks the attribute, PDF, overlays and reports. The separate P01–P02 circuit stays at 4070 mm. Five value lines change in R01 and four in R02.
 
-The R02 ZIP SHA-256 is `4090a4da75b6cb06c0df037ddef364f7b36e222045dc0c87748f589aee1c6d31`.
+The R02 ZIP SHA-256 is `425f6e34dc9062c80bc2c1565d8708b974fdf0f371bd13e945d4fb9f81814e19`.

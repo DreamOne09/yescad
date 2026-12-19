@@ -8,4 +8,7 @@ examples/retrofit.dxf whitespace=cr-at-eol linguist-generated=true
 examples/revised.dxf whitespace=cr-at-eol linguist-generated=true
 examples/wiring.dxf whitespace=cr-at-eol linguist-generated=true
 examples/wiring-revised.dxf whitespace=cr-at-eol linguist-generated=true
+examples/routing.dxf whitespace=cr-at-eol linguist-generated=true
+examples/conflict.dxf whitespace=cr-at-eol linguist-generated=true
+examples/routed.dxf whitespace=cr-at-eol linguist-generated=true
 docs/index.html linguist-generated=true

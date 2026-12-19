@@ -11,3 +11,4 @@ export const {movePoint, schedule, inspectDxf, batch} = makeTools(draft);
 export const deliver=makeDelivery(draft,schedule,inspectDxf,drawingPDF,batch);
 export {readDXF,decodeDXF,dxfInventory} from './dxf-reader.js';
 export {reviseDXF} from './dxf-package.js';
+export {inspectRouting} from './routing.js';

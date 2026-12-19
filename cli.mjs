@@ -2,14 +2,16 @@
 import {readFileSync, writeFileSync} from 'node:fs';
 import {draft,inspectDxf,movePoint,sample,schedule} from './engine.mjs';
 import {completeProject,saveDelivery} from './complete.mjs';
-import {decodeDXF,readDXF,dxfInventory,reviseDXF} from './engine.mjs';
+import {decodeDXF,readDXF,dxfInventory,reviseDXF,inspectRouting} from './engine.mjs';
 
 const usage = [
-  'YesCAD Community 0.7.0',
+  'YesCAD Community 0.8.0',
   '  yescad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  yescad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  yescad inspect <file.dxf | ->',
   '  yescad objects <file.dxf | -> [unit]',
+  '  yescad check-dxf <file.dxf | -> [margin_mm] [unit]',
+  '  yescad repair <file.dxf | -> [margin_mm] [unit]',
   '  yescad revise file.dxf "Move the rightmost outlet 30 cm left" [unit]',
   '  yescad apply-dxf file.dxf edits.json [unit]',
   '  yescad deliver "Finish a 12-person office with a meeting room and pantry" [custom.plan]',
@@ -21,6 +23,15 @@ const usage = [
 const args=process.argv.slice(2);
 const load=path=>path==='example'?sample:readFileSync(path==='-'?0:path,'utf8');
 function run(){
+  if(args[0]==='check-dxf'||args[0]==='repair'){
+    if(args.length<2||args.length>4)throw new Error(usage);
+    const doc=readDXF(decodeDXF(readFileSync(args[1]==='-'?0:args[1])),args[3]);
+    const clearanceMm=Number(args[2]??50);
+    if(args[0]==='check-dxf')return inspectRouting(doc,clearanceMm);
+    const check=inspectRouting(doc,clearanceMm);
+    if(check.status==='checked'&&!check.conflicts.length)return check;
+    return saveDelivery(reviseDXF(draft,doc,'Fix wiring',undefined,undefined,{routing:'all',clearanceMm}));
+  }
   if(args[0]==='objects'||args[0]==='apply-dxf'||(args[0]==='revise'&&/\.dxf$/i.test(args[1]))){
     const inspect=args[0]==='objects',min=inspect?2:3;
     if(args.length<min||args.length>min+1)throw new Error(usage);
@@ -28,7 +39,7 @@ function run(){
     if(inspect)return dxfInventory(doc,0,20000);
     const job=args[0]==='apply-dxf'?JSON.parse(load(args[2])):{brief:args[2]};
     if(args[0]==='apply-dxf'&&!Array.isArray(job.edits))throw new Error('Expected a brief and edits array.');
-    return saveDelivery(reviseDXF(draft,doc,job.brief,job.edits));
+    return saveDelivery(reviseDXF(draft,doc,job.brief,job.edits,undefined,{clearanceMm:job.clearanceMm,routing:job.routing}));
   }
   if(args[0]==='revise'){
     if(args.length!==3)throw new Error(usage);

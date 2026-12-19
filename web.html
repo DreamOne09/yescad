@@ -30,6 +30,11 @@
       <div class="dxBrief">
         <button id="dxDrop"><strong id="dxFile"></strong><span id="dxDropNote"></span></button>
         <div class="line"><button id="dxTry">Use sample DXF</button><span id="dxUnit"></span></div>
+        <div class="line" id="dxRule" hidden>
+          <label for="dxMargin" id="dxMarginLabel"></label>
+          <input type="number" id="dxMargin" min="0" max="5000" step="1" value="50">
+          <button id="dxRepair"></button>
+        </div>
         <label id="dxUnitLabel" hidden><span id="dxUnitTitle"></span>
           <select id="dxUnits"><option value="">—</option><option>mm</option><option>cm</option><option>m</option><option>in</option><option>ft</option></select>
         </label>
@@ -48,8 +53,9 @@
       </div>
       <div class="dxSheet">
         <div class="line dxTools"><div id="dxTabs" role="group" aria-label="Drawing comparison">
-          <button data-plot="original.svg"></button><button data-plot="changes.svg"></button><button data-plot="drawing.svg"></button>
+          <button data-plot="original.svg"></button><button id="dxBlocked" data-plot="conflict.svg" hidden></button><button data-plot="changes.svg"></button><button data-plot="drawing.svg"></button>
         </div><button id="dxZoom" aria-pressed="false" hidden></button><span class="kicker" id="dxCount"></span></div>
+        <div id="dxRouteCheck" role="status" hidden></div>
         <div id="dxPlot"></div>
         <div id="dxWire" hidden></div>
         <div class="line dxBottom"><span id="dxCaution"></span>
@@ -125,7 +131,7 @@
       </section>
     </aside>
   </div>
-  <footer class="line"><span>Concept drawings only. Routes can cross walls. Lengths exclude vertical runs and allowances.</span><span>Rust + WebAssembly &nbsp; / &nbsp; Local processing</span></footer>
+  <footer class="line"><span>Concept drawings only. Verify routes in CAD. Lengths exclude vertical runs and allowances.</span><span>Rust + WebAssembly &nbsp; / &nbsp; Local processing</span></footer>
 </main>
 <dialog id="modal" aria-labelledby="title">
   <div class="line"><h2 id="title"></h2><button id="close">Close</button></div>
