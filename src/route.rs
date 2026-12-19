@@ -126,12 +126,10 @@ mod wasm {
             if data.len() < 5 {
                 return 0;
             }
-            let rects: Vec<_> = data[5..]
-                .chunks_exact(4)
-                .map(|r| [r[0], r[1], r[2], r[3]])
-                .collect();
-            let Some(points) =
-                super::route([data[0], data[1]], [data[2], data[3]], data[4], &rects)
+            let (rects, []) = data[5..].as_chunks::<4>() else {
+                return 0;
+            };
+            let Some(points) = super::route([data[0], data[1]], [data[2], data[3]], data[4], rects)
             else {
                 return 0;
             };
