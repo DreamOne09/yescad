@@ -11,7 +11,7 @@ const wireRound=n=>Math.round(n*1e6)/1e6;
 
 // Match only exact XY terminals. A crossing is not a connection. Reuse a
 // node for both representations of a corner in a chain of separate LINEs.
-export function followWires(draft,doc,changes,patches){
+export function followWires(draft,doc,changes,patches,roles=new Map()){
   const byRef=new Map(doc.entities.map(e=>[e.ref,e]));
   const moved=changes.filter(c=>dxfOutlet(byRef.get(c.ref)));
   const wires=[],unmatched=[];
@@ -24,7 +24,7 @@ export function followWires(draft,doc,changes,patches){
   };
   for(const e of doc.entities){
     if(e.type==='INSERT'&&e.coords)node(e.coords[0]).pins.push(e.ref);
-    if(!wireLayer(e.layer)||!['LINE','LWPOLYLINE'].includes(e.type))continue;
+    if((!wireLayer(e.layer)&&roles.get(e.layer)!=='wire')||!['LINE','LWPOLYLINE'].includes(e.type))continue;
     const closed=e.type==='LWPOLYLINE'&&(dxfNumber(e,70)&1);
     if(closed)continue; // Outlines and symbols are not open paths.
     const coords=e.coords??(e.type==='LINE'?[...dxfPairs(e),...dxfPairs(e,11)]:dxfPairs(e));

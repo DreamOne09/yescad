@@ -1,6 +1,7 @@
 import {editDXF} from './dxf-edit.js';
 import {dxfSheets} from './dxf-view.js';
 import {packFiles} from './delivery.js';
+import {csvCell,issuesCSV} from './audit.js';
 
 export function describeDXFChange(c){
   const target=c.block?c.block+' '+c.attributes.join(' '):c.type;
@@ -13,8 +14,9 @@ export function reviseDXF(draft,doc,brief,edits,prior,options={}){
   if(prior&&(prior.text!==doc.text||prior.unit&&prior.unit!==doc.unit))throw new Error('Revision does not match the drawing.');
   const revision=(prior?.history.length??0)+1;
   if(revision>50)throw new Error('Save this drawing and start another session after 50 edits.');
-  const {updated,changes,changedFields,wires,unmatched,routing,proposal}=editDXF(draft,doc,brief,edits,prior?.focus,options);
-  const sheets=dxfSheets(doc,updated,[...changes,...wires],proposal);
+  const layerRoles=options.layerRoles??prior?.layerRoles??[];
+  const {updated,changes,changedFields,wires,unmatched,routing,proposal}=editDXF(draft,doc,brief,edits,prior?.focus,{...options,layerRoles});
+  const sheets=dxfSheets(doc,updated,[...changes,...wires],proposal,routing);
   const omitted=Object.entries(sheets.skipped).map(([key,count])=>key+' ('+count+')').join(', ')||'none';
   const notes=[
     'The original is included byte for byte. Only the listed model-space fields changed.',
@@ -35,12 +37,7 @@ export function reviseDXF(draft,doc,brief,edits,prior,options={}){
   const summary={mode:'dxf-revision',unit:doc.unit,unitSource:doc.unitSource,version:doc.version,
     sourceObjects:doc.entities.length,revision,focus,changedFields,changes,wires,unmatched,routing,omitted:sheets.skipped,notes};
   const record={revision,changes,wires:wires.map(({ref,beforeMm,afterMm,deltaMm,rerouted})=>({ref,beforeMm,afterMm,deltaMm,rerouted})),unmatched};
-  const state={initial:prior?.initial??doc.text,text:updated.text,unit:doc.unit,focus,history:[...(prior?.history??[]),record]};
-  const csvCell=v=>{
-    if(typeof v==='number')return String(v);
-    const s=String(v??'');
-    return '"'+(/^\s*[=+\-@]/.test(s)?"'":'')+s.replaceAll('"','""')+'"';
-  };
+  const state={initial:prior?.initial??doc.text,text:updated.text,unit:doc.unit,focus,layerRoles,history:[...(prior?.history??[]),record]};
   const rows=[['ref','type','layer','block','attributes','old_x','old_y','new_x','new_y','dx_mm','dy_mm','old_text','new_text'],
     ...changes.map(c=>[c.ref,c.type,c.layer,c.block,c.attributes?.join(' | '),...c.from,...c.to,c.dxMm,c.dyMm,c.oldLabel,c.label])];
   const files={'original.dxf':doc.text,'revised.dxf':updated.text,'overview.pdf':sheets.pdf,
@@ -49,6 +46,7 @@ export function reviseDXF(draft,doc,brief,edits,prior,options={}){
     'report.json':JSON.stringify(summary,null,2)+'\n',
     'NOTES.txt':['YesCAD   /   DXF revision','',...changes.map(describeDXFChange),'',...notes].join('\n')+'\n'};
   if(sheets.rejected)files['conflict.svg']=sheets.rejected;
+  if(routing)files['issues.csv']=issuesCSV(routing);
   if(wires.length){
     const lengths=[['ref','layer','outlets','before_mm','after_mm','delta_mm','direct_diagonal'],
       ...wires.map(w=>[w.ref,w.layer,w.outlets.join(' | '),w.beforeMm,w.afterMm,w.deltaMm,w.direct])];
@@ -58,5 +56,5 @@ export function reviseDXF(draft,doc,brief,edits,prior,options={}){
     files['initial.dxf']=state.initial;
     files['history.json']=JSON.stringify(state.history,null,2)+'\n';
   }
-  return {files,summary,archive:packFiles(files),state,detail:sheets.detail};
+  return {files,summary,archive:packFiles(files),state,detail:sheets.detail,fit:sheets.fit};
 }

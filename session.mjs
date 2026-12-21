@@ -2,6 +2,7 @@ import {createServer} from 'node:http';
 import {randomBytes} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {draft,batch,sample,schedule,readDXF} from './engine.mjs';
+import {layerOptions} from './audit.js';
 
 // One in-memory drawing per stdio process. The browser owns acceptance.
 // All revisions, including rejection, advance the token used for concurrency.
@@ -85,16 +86,16 @@ export async function openSession(initial=sample) {
         if(data.length>(req.url==='/dxf'?8500000:400000))return send(413,{error:'Request too large'});
       }
       if(req.url==='/dxf'){
-        const {text,brief,units,clear,clearanceMm=50}=JSON.parse(data);
+        const {text,brief,units,clear,clearanceMm=50,layerRoles=[]}=JSON.parse(data);
         if(clear){
           if(attachment?.id!==clear)return send(409,{error:'Attachment has changed.'});
           attachment=null;
           return send(200,{cleared:true});
         }
         if(typeof brief!=='string'||!brief.trim()||brief.length>3000)return send(400,{error:'Describe the edit first.'});
-        readDXF(text,units);
+        layerOptions(readDXF(text,units),layerRoles);
         if(!Number.isInteger(clearanceMm)||clearanceMm<0||clearanceMm>5000)return send(400,{error:'Invalid drawing margin.'});
-        attachment={id:randomBytes(16).toString('hex'),text,brief,units,clearanceMm,results:[]};
+        attachment={id:randomBytes(16).toString('hex'),text,brief,units,clearanceMm,layerRoles,results:[]};
         return send(200,{id:attachment.id});
       }
       send(200,review(JSON.parse(data)));

@@ -130,9 +130,10 @@ function dxfRender(set,fit,changed=new Set(),old=null,detours=new Set()){
 }
 export function dxfPreview(doc){
   const set=dxfShapes(doc);
-  return {svg:dxfRender(set,dxfFit([set])).svg,skipped:set.skipped};
+  const fit=dxfFit([set]);
+  return {svg:dxfRender(set,fit).svg,skipped:set.skipped,fit};
 }
-export function dxfSheets(doc,updated,changes,proposal){
+export function dxfSheets(doc,updated,changes,proposal,routing){
   const base=dxfShapes(doc),next=dxfShapes(updated),fit=dxfFit([base,next]);
   const original=dxfRender(base,fit),final=dxfRender(next,fit);
   const detours=new Set(changes.filter(c=>c.rerouted).map(c=>c.ref));
@@ -156,7 +157,12 @@ export function dxfSheets(doc,updated,changes,proposal){
     '0.85 0.89 0.88 RG 1 w 45 92 m 1146 92 l S','0.07 0.15 0.19 rg',
     text(46,65,changes.length+' edited object'+(changes.length===1?'':'s')+'    /    '+doc.entities.length+' source objects    /    Units: '+(doc.unit||'unknown')+'    /    '+count+' plot omission'+(count===1?'':'s'),14,'B'),
     text(46,38,'Partial review only. Check the revised DXF for original layers, plot styles, unsupported objects and dimensions. Not for construction.',12)];
+  if(routing?.issues.length){
+    const n=status=>routing.issues.filter(row=>row.status===status).length;
+    ops.push(text(628,65,'XY  /  '+routing.clearanceMm+' mm margin    '+n('fixed')+' fixed    '+n('open')+' open    '+
+      n('review')+' to review    '+n('skipped')+' unchecked    '+routing.unclassified.length+' unclassified layers',11,'B'));
+  }
   const rejected=proposal?dxfRender(dxfShapes(proposal),fit,detours,null,detours).svg
     .replaceAll('#008168','#cf3b18').replaceAll('#00765e','#cf3b18').replaceAll('#19b894','#ff7244'):undefined;
-  return {original:original.svg,final:final.svg,marked:marked.svg,rejected,skipped:next.skipped,detail,pdf:vectorPDF(ops,true)};
+  return {original:original.svg,final:final.svg,marked:marked.svg,rejected,skipped:next.skipped,detail,fit,pdf:vectorPDF(ops,true)};
 }

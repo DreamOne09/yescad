@@ -115,5 +115,27 @@ try{
   }
   console.log('Routing.zip',createHash('sha256').update(final).digest('hex'));
   console.log('Repair.zip',createHash('sha256').update(fixed).digest('hex'));
+  const workshop=await call('read_dxf',{filename:'audit.dxf'});
+  assert.equal(workshop.routing.conflicts.length,4);
+  assert.equal(workshop.routing.unclassified[0].layer,'X13');
+  const layerRoles=[{layer:'X13',role:'solid'}];
+  const checked=await call('read_dxf',{document:workshop.document,layerRoles});
+  assert.equal(checked.routing.conflicts.length,5);
+  const single=await call('revise_dxf',{document:checked.document,brief:'Only fix the wire to P04.',repairRef:'E24'});
+  assert.deepEqual(single.summary.wires.map(w=>w.ref),['E24']);
+  assert.equal(single.summary.routing.conflicts.length,3);
+  const remaining=await call('revise_dxf',{document:single.document,brief:'Fix the others.',routing:'all'});
+  assert.equal(remaining.summary.routing.conflicts.length,0);
+  const loaded=await call('read_dxf',{filename:'audit.dxf',layerRoles});
+  const all=await call('revise_dxf',{document:loaded.document,brief:'檢查並修正整張圖的配線。',routing:'all'});
+  const full=read(all.files['YesCAD.zip']);
+  const file=readDXF(read('examples/audit.dxf','utf8'));
+  assert.deepEqual(read(remaining.files['revised.dxf']),read(all.files['revised.dxf']));
+  for(const brief of ['Check and fix wiring conflicts.','檢查並修正整張圖的配線。']){
+    assert.ok(full.equals(Buffer.from(reviseDXF(draft,file,brief,undefined,undefined,{layerRoles}).archive)));
+  }
+  for(const [name,bytes] of [['Audit.zip',full],['issues.csv',read(all.files['issues.csv'])],['audited.dxf',read(all.files['revised.dxf'])],
+    ['Audit-review.pdf',read(all.files['overview.pdf'])]])writeFileSync(join(root,name),bytes,{flag:'wx'});
+  console.log('Audit.zip',createHash('sha256').update(full).digest('hex'));
   console.log('Results',root);
 }finally{processMCP.stdin.end()}

@@ -28,7 +28,10 @@ def inspect(data):
 def check(root):
     archive = (root / "DXF-revision.zip").read_bytes()
     with ZipFile(BytesIO(archive)) as z:
-        assert z.testzip() is None and len(z.namelist()) == 9
+        assert z.testzip() is None and len(z.namelist()) == 10
+        assert set(z.namelist()) == {"original.dxf", "revised.dxf", "overview.pdf", "original.svg",
+                                     "drawing.svg", "changes.svg", "changes.csv", "issues.csv",
+                                     "report.json", "NOTES.txt"}
         original, revised = z.read("original.dxf"), z.read("revised.dxf")
         assert original == Path(__file__).with_name("examples").joinpath("retrofit.dxf").read_bytes()
         assert revised == (root / "revised.dxf").read_bytes()
@@ -62,6 +65,10 @@ def check(root):
         rows = list(csv.DictReader(StringIO(z.read("changes.csv").decode())))
         assert len(rows) == 2 and rows[0]["dx_mm"] == "-300" and rows[1]["new_text"] == "Studio"
         report = json.loads(z.read("report.json"))
+        issues = list(csv.DictReader(StringIO(z.read("issues.csv").decode())))
+        assert [(r["issue"], r["status"]) for r in issues] == [
+            (i["id"], i["status"]) for i in report["routing"]["issues"]
+        ]
         assert report["changedFields"] == 4 and report["omitted"] == {"ELLIPSE": 1}
         assert b"ELLIPSE" in z.read("NOTES.txt")
     print("Both DXFs audited cleanly. 35 objects, four changed fields, A3, SVGs and schedules verified.")

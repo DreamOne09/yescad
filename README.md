@@ -1,5 +1,11 @@
 # YesCAD
 
+**[Try a wiring check →](https://dreamone09.github.io/yescad/?example=audit)** · [Review a finished set](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Audit.zip) · [Check rules and AI examples](CHECKS.md)
+
+Pick a red marker to inspect a clash. Fix one wire or check the whole plan. Assign the custom layer **X13** to **Obstacle** to reveal a fifth clash. The issue list keeps an unmatched outlet and an unchecked arc visible after the four wires are rerouted.
+
+[![Four wire clashes and a separate endpoint warning on a synthetic workshop plan](examples/audit-preview.png)](https://dreamone09.github.io/yescad/?example=audit)
+
 **Move an outlet. Route the wire around a column. Get an editable DXF back.** YesCAD is an open-source 2D CAD engine for AI agents, built with Rust and WebAssembly. [MIT licensed](LICENSE).
 
 [**Try auto-routing →**](https://dreamone09.github.io/yescad/?example=routing) · [Fix an existing conflict](https://dreamone09.github.io/yescad/?example=conflict) · [Download the offline app](https://github.com/DreamOne09/yescad/releases/latest/download/YesCAD.html) · [Connect an AI agent](#connect-an-ai-agent) · [繁體中文](README.zh-TW.md)
@@ -8,7 +14,7 @@
 
 [![The wire from DB-1 detours around column C1 to reach the moved outlet](examples/routing-preview.png)](https://dreamone09.github.io/yescad/?example=routing)
 
-[Input DXF](examples/routing.dxf) · [Routed DXF](examples/routed.dxf) · [A3 review PDF](examples/Routing-review.pdf) · [Delivery ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Routing.zip)
+[Input DXF](examples/routing.dxf) · [Routed DXF](examples/routed.dxf) · [A3 review PDF](examples/Routing-review.pdf) · [Delivery ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Routing.zip)
 
 Select **Conflict** to see the proposed wire crossing C1. **Changes** shows the detour. In this synthetic workshop, the panel stays fixed and the new path clears the column by 51 mm using a 50 mm example margin. The final DXF was reopened and checked independently.
 
@@ -22,7 +28,7 @@ Select **Conflict** to see the proposed wire crossing C1. **Changes** shows the 
 
 [![YesCAD showing a shifted outlet, its updated wiring and the change in length](examples/wiring-preview.png)](https://dreamone09.github.io/yescad/?example=wiring)
 
-[Original DXF](examples/wiring.dxf) · [First revision](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R01.zip) · [Second revision](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R02.zip) · [Final DXF](examples/wiring-revised.dxf) · [A3 review PDF](examples/Wiring-review.pdf)
+[Original DXF](examples/wiring.dxf) · [First revision](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Wiring-R01.zip) · [Second revision](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Wiring-R02.zip) · [Final DXF](examples/wiring-revised.dxf) · [A3 review PDF](examples/Wiring-review.pdf)
 
 The second request acts on the same outlet in the latest drawing. Its tag and wire endpoint stay together. The bend slides while the panel stays fixed. The affected run goes from **2,950 to 2,650 to 2,600 mm**. Try **Zoom to edit** to compare the detail across tabs.
 
@@ -36,7 +42,7 @@ Automatic updates cover exact endpoint connections to named outlet blocks on rec
 
 [![Original office drawing with the two requested changes highlighted in green](examples/dxf-preview.png)](https://dreamone09.github.io/yescad/?example=dxf)
 
-[Original DXF](examples/retrofit.dxf) · [Revised DXF](examples/revised.dxf) · [A3 review PDF](examples/DXF-review.pdf) · [Download both drawings and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/DXF-revision.zip)
+[Original DXF](examples/retrofit.dxf) · [Revised DXF](examples/revised.dxf) · [A3 review PDF](examples/DXF-review.pdf) · [Download both drawings and changes](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/DXF-revision.zip)
 
 **Try it in your browser.** Compare **Original**, **Changes** and **Revised**, or drop in a text DXF up to 4 MB. Type a move or a simple text change in English or Traditional Chinese. **Download ZIP** includes the untouched original, revised DXF, three SVGs, a PDF and change records. The public page uses local rules and keeps files on your device.
 
@@ -50,7 +56,7 @@ In this [second office example](examples/make-retrofit.py) there are no connecte
 
 [![YesCAD comparing two new storage cabinets with the original 18-seat classroom](examples/compare.png)](https://dreamone09.github.io/yescad/?example=storage)
 
-[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-storage.zip)
+[Original classroom](examples/Classroom-18.pdf) · [Custom A3 PDF](examples/Classroom-storage.pdf) · [Editable source](examples/Classroom-storage.plan) · [Download the custom ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Classroom-storage.zip)
 
 **Try it in your browser.** [Open the cabinet example](https://dreamone09.github.io/yescad/?example=storage) and choose **Preview**. Switch between **Original**, **Changes** and **Final**. The A3 PDF shows the clean drawing. **Download ZIP** gives you both plans, the marked SVG, change summaries and the other drawing files. Closing the preview leaves your work untouched.
 
@@ -60,10 +66,10 @@ In this [second office example](examples/make-retrofit.py) there are no connecte
 
 | Ask for | What you can check | Download |
 | --- | --- | --- |
-| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Office-16.zip) |
-| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-18.zip) |
-| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-revision.zip) |
-| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Classroom-storage.zip) |
+| A 14 × 9 m office for 16 | Meeting room, pantry and a power point per desk | [PDF](examples/Office-16.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Office-16.zip) |
+| An 18-seat classroom, 12 × 9 m | Three rows, 1.4 m centre aisle, teacher table and whiteboard | [PDF](examples/Classroom-18.pdf) · [ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Classroom-18.zip) |
+| Move the back row and its outlets forward 30 cm | Six desks and six outlets moved. Projected power routes drop from 37.246 to 35.446 m | [PDF](examples/Classroom-revision.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Classroom-revision.zip) |
+| Add cabinets to the classroom | Two 1.8 × 0.6 m cabinets flanking the board, 18 desks and all routes retained | [PDF](examples/Classroom-storage.pdf) · [ZIP with original and changes](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Classroom-storage.zip) |
 
 [Read the actual briefs, results and verification steps](ACCEPTANCE.md). All drawings are concepts for discussion. Check site dimensions and engineering requirements independently.
 
@@ -192,4 +198,4 @@ The build uses Rust stable and Node.js 20+. It produces `dist/yescad.wasm` and a
 
 If this helped you review a drawing, **star the project** or [share a small, anonymized example](https://github.com/DreamOne09/yescad/issues) of a change you want to automate.
 
-Community v0.8.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)
+Community v0.9.0 · [MIT](LICENSE) · Copyright © 2026 DreamOne09 · [Contribution notes](CONTRIBUTING.md)

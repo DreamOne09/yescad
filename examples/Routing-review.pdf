@@ -15,7 +15,7 @@ endobj
 << /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
 endobj
 6 0 obj
-<< /Length 5623 >>
+<< /Length 5749 >>
 stream
 0.07 0.15 0.19 rg 0 756 1191 86 re f
 0.77 0.98 0.38 rg
@@ -58,6 +58,7 @@ Q
 0.07 0.15 0.19 rg
 BT /B 14 Tf 46 65 Td (2 edited objects    /    20 source objects    /    Units: mm    /    0 plot omissions) Tj ET
 BT /R 12 Tf 46 38 Td (Partial review only. Check the revised DXF for original layers, plot styles, unsupported objects and dimensions. Not for construction.) Tj ET
+BT /B 11 Tf 628 65 Td (XY  /  50 mm margin    1 fixed    0 open    0 to review    0 unchecked    2 unclassified layers) Tj ET
 endstream
 endobj
 7 0 obj
@@ -78,11 +79,11 @@ xref
 0000000259 00000 n 
 0000000329 00000 n 
 0000000404 00000 n 
-0000006078 00000 n 
-0000006200 00000 n 
-0000006380 00000 n 
+0000006204 00000 n 
+0000006326 00000 n 
+0000006506 00000 n 
 trailer
 << /Root 1 0 R /Size 10 >>
 startxref
-6553
+6679
 %%EOF

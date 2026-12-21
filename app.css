@@ -59,6 +59,45 @@ body.dxfMode .mainbar,body.dxfMode .work,body.dxfMode #error{display:none}
 #dxRouteCheck{background:#ecf8f1;border-bottom:1px solid #c6e4d9;color:#0c5a46;padding:12px 16px;display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;font-size:13px}
 #dxRouteCheck[data-alert=true]{background:#fff5ea;color:#913511;border-color:#f1caa6}
 #dxRouteCheck strong{font-size:15px}
+#dxRouteCheck button{color:var(--ink);font-size:12px;padding:5px 8px;min-height:32px;margin-left:auto}
+#dxRoles{color:var(--muted);font-size:13px}
+#dxRoleTitle{font-weight:650;cursor:pointer;color:#125e4a}
+#dxRoleHint{margin:6px 0}
+#dxRoleList{max-height:200px;overflow:auto}
+#dxRoleList label{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:3px 0}
+#dxRoleList select{font-size:13px;padding:6px;min-height:34px;max-width:68%}
+#dxIssues{border-top:1px solid var(--edge);font-size:13px}
+.dxIssuesHead,#dxPaging{padding:8px 14px;gap:6px;flex-wrap:wrap}
+.dxIssuesHead strong{margin-right:auto;font-size:14px}
+.dxIssuesHead select,.dxIssuesHead button,#dxPaging button{font-size:13px;padding:6px 9px;min-height:34px}
+#dxIssueList{max-height:320px;overflow:auto;scrollbar-gutter:stable}
+#dxPlot [data-pin]{cursor:zoom-in}
+#dxPlot [data-pin] text{pointer-events:none}
+#dxPlot [data-pin]:hover rect{fill:#104d77}
+.dxIssue{display:flex;align-items:center;gap:6px;padding:2px 12px;border-top:1px solid #e5ebec}
+.dxIssue button{font-size:13px;min-height:38px}
+.dxIssue [data-issue]{flex:1;min-width:0;display:grid;grid-template-columns:84px 1fr auto;gap:4px 10px;align-items:center;padding:6px;border-color:transparent;color:var(--muted);text-align:left;font-weight:500}
+.dxIssue [data-issue][aria-pressed=true]{border-color:#70adcd;background:#eaf6ff}
+.dxIssue [data-issue]:disabled{opacity:1;cursor:default}
+.dxIssue [data-fix]{color:#10634e;border-color:#90baad;font-size:12px;padding:4px 9px}
+.dxIssue strong{color:var(--ink)}
+.dxIssue [data-state]{background:#edf0f2;color:#4c5766;text-align:center;font-weight:650;padding:3px 4px;border-radius:3px;font-size:12px}
+.dxIssue [data-state=open]{background:#ffead9;color:#932d09}
+.dxIssue [data-state=fixed]{background:#e0f7eb;color:#0a6647}
+.dxIssue [data-state=review]{background:#fff1c2;color:#704516}
+@media(max-width:1100px){
+  .dxIssue [data-issue]{grid-template-columns:72px 1fr;font-size:12px}
+  .dxIssue [data-state]{grid-row:span 2}
+  .dxIssue{padding:2px 5px}
+  .dxIssuesHead{padding:8px}
+}
+@media(max-width:480px){
+  .dxIssue [data-issue]{grid-template-columns:1fr;gap:3px}
+  .dxIssue [data-state]{grid-row:auto;justify-self:start;min-width:58px}
+  #dxIssueList{max-height:none;scrollbar-gutter:auto}
+  .dxIssuesHead strong{flex:1 0 100%}
+  .dxIssuesHead select{flex:1}
+}
 #dxTabs #dxBlocked[aria-pressed=true]{color:#912e0d;background:#ffdec1;border-color:#eea373}
 #dxHelp,#dxPrivacy,#dxCaution{color:var(--muted)}
 #dxSend{width:100%;background:var(--lime);margin-bottom:8px}

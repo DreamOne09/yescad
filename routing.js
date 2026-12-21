@@ -1,10 +1,9 @@
 import {dxfNumber} from './dxf-reader.js';
-import {wireLayer,dxfOutlet,verifyWires} from './wiring.js';
+import {dxfOutlet,verifyWires} from './wiring.js';
 import {dxfShapes} from './dxf-view.js';
 import {writeRoutes} from './route-dxf.js';
 
-const wallPattern=/(^|[-_. ])(?:WALLS?|PARTITION)(?:$|[-_. ])|牆/iu;
-const solidPattern=/(^|[-_. ])(?:COLUMNS?|COLS?|PILLAR|OBSTACLES?|OBST|KEEP[-_ ]?OUT|NO[-_ ]?WIRE|EQUIP(?:MENT)?)(?:$|[-_. ])|柱|障礙物|禁佈線|設備/iu;
+import {routingKind,layerOptions,auditRows,crossingPoint,overlapCenter,issueKey} from './audit.js';
 const sameXY=(a,b)=>a[0]===b[0]&&a[1]===b[1];
 const boundsXY=(points,pad=0)=>points.reduce(([l,b,r,t],[x,y])=>
   [Math.min(l,x-pad),Math.min(b,y-pad),Math.max(r,x+pad),Math.max(t,y+pad)],[Infinity,Infinity,-Infinity,-Infinity]);
@@ -38,7 +37,8 @@ function jointOnly(a,b,c,d,one,two){
   }
   return false;
 }
-function routingScene(doc,clearanceMm){
+function routingScene(doc,clearanceMm,layerRoles=[]){
+  const {roles,candidates}=layerOptions(doc,layerRoles);
   if(!Number.isInteger(clearanceMm)||clearanceMm<0||clearanceMm>5000)throw new Error('Use a drawing margin of 0–5000 whole mm.');
   const pad=doc.scale?clearanceMm/doc.scale:0;
   const lines=new Map(),boxes=[],outlets=[],skipped=[],pins=[];
@@ -56,9 +56,10 @@ function routingScene(doc,clearanceMm){
   }
   for(const e of doc.entities){
     const {ref,layer,type}=e;
-    const wall=wallPattern.test(layer),solid=solidPattern.test(layer)||type==='INSERT'&&solidPattern.test(e.name);
-    const wire=wireLayer(layer)&&['LINE','LWPOLYLINE'].includes(type);
-    if(wireLayer(layer)&&['ARC','POLYLINE','SPLINE','ELLIPSE'].includes(type)){skipped.push(ref);continue}
+    const role=routingKind(e,roles);
+    const wall=role==='wall',solid=role==='solid';
+    const wire=role==='wire'&&['LINE','LWPOLYLINE'].includes(type);
+    if(role==='wire'&&!wire&&!dxfOutlet(e)&&!['TEXT','MTEXT','POINT','INSERT'].includes(type)){skipped.push(ref);continue}
     if(type==='INSERT'&&e.coords)pins.push([e.coords[0].x,e.coords[0].y]);
     if(!wall&&!solid&&!wire&&!dxfOutlet(e))continue;
     if(!e.coords){skipped.push(ref);continue}
@@ -69,7 +70,7 @@ function routingScene(doc,clearanceMm){
     }
     const closed=type==='LWPOLYLINE'&&(dxfNumber(e,70)&1);
     if(wire&&!closed){lines.set(ref,{ref,layer,e,pts});continue}
-    const add=rect=>boxes.push({ref,layer,rect:[rect[0]-pad,rect[1]-pad,rect[2]+pad,rect[3]+pad]});
+    const add=rect=>boxes.push({ref,layer,raw:rect,rect:[rect[0]-pad,rect[1]-pad,rect[2]+pad,rect[3]+pad]});
     if(wire){skipped.push(ref);continue}
     if(['TEXT','MTEXT'].includes(type))continue;
     if(type==='CIRCLE'){
@@ -83,7 +84,7 @@ function routingScene(doc,clearanceMm){
       for(const pair of segmentsOf(closed?[...pts,pts[0]]:pts))add(boundsXY(pair));
     }else skipped.push(ref);
   }
-  return {lines,boxes,outlets,skipped,pins,clearanceMm,pad,scale:doc.scale,checks:0};
+  return {lines,boxes,outlets,skipped,pins,clearanceMm,pad,scale:doc.scale,checks:0,layerRoles,candidates};
 }
 function countCheck(scene){
   if(++scene.checks>3000000)throw new Error('Routing limit. Isolate a smaller part of the drawing for conflict checks.');
@@ -91,8 +92,8 @@ function countCheck(scene){
 function conflictsFor(scene,line){
   const {ref,pts}=line;
   const issues=new Map(),segments=segmentsOf(pts);
-  const hit=(kind,object)=>{
-    if(!issues.has(object.ref))issues.set(object.ref,{kind,wire:ref,other:object.ref,layer:object.layer});
+  const hit=(kind,object,at)=>{
+    if(!issues.has(object.ref))issues.set(object.ref,{kind,wire:ref,other:object.ref,layer:object.layer,at});
   };
   for(const [i,[a,b]] of segments.entries()){
     for(const box of scene.boxes){
@@ -101,49 +102,54 @@ function conflictsFor(scene,line){
     }
     for(const socket of scene.outlets){
       countCheck(scene);
-      if(!endpointOf(socket.xy,pts)&&crossesBox(a,b,socket.rect))hit('outlet',socket);
+      if(!endpointOf(socket.xy,pts)&&crossesBox(a,b,socket.rect))hit('outlet',socket,socket.xy);
     }
     for(let j=0;j<i-1;j++){
       countCheck(scene);
-      if(segmentsTouch(a,b,...segments[j]))hit('self-crossing',line);
+      if(segmentsTouch(a,b,...segments[j]))hit('self-crossing',line,crossingPoint(a,b,...segments[j]));
     }
     for(const other of scene.lines.values())if(ref!==other.ref){
       for(let j=1;j<other.pts.length;j++){
         countCheck(scene);
         const c=other.pts[j-1],d=other.pts[j];
-        if(segmentsTouch(a,b,c,d)&&!jointOnly(a,b,c,d,pts,other.pts))hit('wire-crossing',other);
+        if(segmentsTouch(a,b,c,d)&&!jointOnly(a,b,c,d,pts,other.pts))hit('wire-crossing',other,crossingPoint(a,b,c,d));
       }
     }
   }
   return [...issues.values()];
 }
-function scanScene(scene){
+function scanScene(scene,doc,previous=[]){
   const conflicts=[],seen=new Set();
+  function add(issue){
+    const key=issueKey(issue);
+    if(seen.has(key))return;
+    if(conflicts.length>=5000)throw new Error('Routing limit. Isolate a smaller area for more than 5000 conflicts.');
+    conflicts.push(issue);seen.add(key);
+  }
   for(const line of scene.lines.values()){
-    for(const issue of conflictsFor(scene,line)){
-      const key=[issue.wire,issue.other].sort().join('/');
-      if(!seen.has(key))conflicts.push(issue);
-      seen.add(key);
-    }
+    for(const issue of conflictsFor(scene,line))add(issue);
   }
   for(const [i,p] of scene.outlets.entries()){
     for(const q of scene.boxes){
       countCheck(scene);
-      if(meetsBox(p.rect,q.rect))conflicts.push({kind:'outlet-obstacle',outlet:p.ref,other:q.ref,layer:q.layer});
+      if(meetsBox(p.rect,q.rect))add({kind:'outlet-obstacle',outlet:p.ref,other:q.ref,layer:q.layer,at:overlapCenter(p.rect,q.rect)});
     }
     for(let j=0;j<i;j++){
       countCheck(scene);
       const q=scene.outlets[j];
-      if(meetsBox(p.rect,q.rect))conflicts.push({kind:'outlet-overlap',outlet:p.ref,other:q.ref,layer:q.layer});
+      if(meetsBox(p.rect,q.rect))add({kind:'outlet-overlap',outlet:p.ref,other:q.ref,layer:q.layer,at:overlapCenter(p.rect,q.rect)});
     }
   }
-  return {clearanceMm:scene.clearanceMm,obstacles:new Set(scene.boxes.map(b=>b.ref)).size,
+  const issues=auditRows(doc,scene,conflicts,previous,countCheck);
+  return {clearanceMm:scene.clearanceMm,unit:doc.unit,issues,layerRoles:scene.layerRoles,
+    unclassified:scene.candidates.filter(c=>!scene.layerRoles.some(r=>r.layer===c.layer)),
+    obstacles:new Set(scene.boxes.map(b=>b.ref)).size,
     wireCount:scene.lines.size,skipped:scene.skipped,conflicts};
 }
-export function inspectRouting(doc,clearanceMm=50){
+export function inspectRouting(doc,clearanceMm=50,layerRoles=[]){
   if(!doc.scale)return {status:'units-required',conflicts:[],skipped:[]};
-  const scene=routingScene(doc,clearanceMm);
-  return {status:'checked',...scanScene(scene)};
+  const scene=routingScene(doc,clearanceMm,layerRoles);
+  return {status:'checked',...scanScene(scene,doc)};
 }
 
 function detour(draft,scene,line,hits){
@@ -177,17 +183,22 @@ function detour(draft,scene,line,hits){
   return path;
 }
 
-export function routeDrawing(draft,original,provisional,wires,changes,clearanceMm=50,repairAll=false){
+export function routeDrawing(draft,original,provisional,wires,changes,clearanceMm=50,repairAll=false,layerRoles=[],repairRef){
   const changed=new Set(wires.map(w=>w.ref));
   const moved=new Set(changes.filter(c=>c.block).map(c=>c.ref));
-  if(!repairAll&&!moved.size&&!changed.size)return {updated:provisional};
+  if(!repairAll&&!repairRef&&!moved.size&&!changed.size)return {updated:provisional};
   if(!provisional.scale)throw new Error('Missing drawing units. Confirm units before routing.');
-  const scene=routingScene(provisional,clearanceMm);
-  const before=scanScene(scene);
+  const scene=routingScene(provisional,clearanceMm,layerRoles);
+  const before=scanScene(scene,provisional);
   const blocked=before.conflicts.find(c=>c.outlet&&(moved.has(c.outlet)||moved.has(c.other)||repairAll));
   if(blocked)throw new Error('Route blocked. '+blocked.outlet+' / '+blocked.other+' ('+blocked.layer+'). Outlet overlaps a keep-out or another outlet. No changes made.');
   const replacements=new Map(),repairs=[];
   const targets=[...changed];
+  if(repairRef){
+    if(repairAll||changes.length||!before.issues.some(i=>i.repairRef===repairRef))
+      throw new Error('Choose a wire with a current conflict and no other edits.');
+    targets.push(repairRef);
+  }
   // A moved symbol can cover a neighbouring wire even when that wire
   // wasn't connected to it. Protect the other wire's endpoints too.
   for(const issue of before.conflicts)if(issue.kind==='outlet'&&moved.has(issue.other)){
@@ -223,9 +234,9 @@ export function routeDrawing(draft,original,provisional,wires,changes,clearanceM
   if(repairAll&&!replacements.size&&!changes.length)throw new Error('No wiring conflicts found within the supported geometry. No changes made.');
   const updated=replacements.size?writeRoutes(provisional,replacements):provisional;
   verifyWires(updated,wires);
-  const after=inspectRouting(updated,clearanceMm);
+  const after={status:'checked',...scanScene(routingScene(updated,clearanceMm,layerRoles),updated,before.conflicts)};
   if(after.conflicts.some(c=>repairAll||[c.wire,c.other].some(ref=>changed.has(ref)||replacements.has(ref))))
     throw new Error('Route blocked. Post-write verification found a conflict. No changes made.');
-  const routing={...after,detected:before.conflicts,repairs};
+  const routing={...after,detected:before.conflicts,proposed:before.issues,repairs};
   return {updated,routing,proposal:replacements.size?provisional:undefined};
 }

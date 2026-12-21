@@ -11,8 +11,8 @@ The rightmost outlet in this example is P03. Its insertion point and MARK attrib
 | Drawing | P03 in mm | Bend in mm | DB-1 in mm | Length of the edited path |
 | --- | --- | --- | --- | ---: |
 | [Original](examples/wiring.dxf) | 10600, 6800 | 10600, 6000 | 8450, 6000 | 2950 mm |
-| [R01 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R01.zip) | 10300, 6800 | 10300, 6000 | 8450, 6000 | 2650 mm |
-| [R02 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/Wiring-R02.zip) | 10300, 6750 | 10300, 6000 | 8450, 6000 | 2600 mm |
+| [R01 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Wiring-R01.zip) | 10300, 6800 | 10300, 6000 | 8450, 6000 | 2650 mm |
+| [R02 ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/Wiring-R02.zip) | 10300, 6750 | 10300, 6000 | 8450, 6000 | 2600 mm |
 
 ## Use it with an agent
 

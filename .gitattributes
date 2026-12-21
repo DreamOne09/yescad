@@ -11,4 +11,5 @@ examples/wiring-revised.dxf whitespace=cr-at-eol linguist-generated=true
 examples/routing.dxf whitespace=cr-at-eol linguist-generated=true
 examples/conflict.dxf whitespace=cr-at-eol linguist-generated=true
 examples/routed.dxf whitespace=cr-at-eol linguist-generated=true
+examples/audit.dxf whitespace=cr-at-eol linguist-generated=true
 docs/index.html linguist-generated=true

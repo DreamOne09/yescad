@@ -1,6 +1,7 @@
 import {readDXF,dxfCoords,dxfLabel,dxfValue} from './dxf-reader.js';
 import {dxfOutlet,followWires,verifyWires} from './wiring.js';
 import {routeDrawing} from './routing.js';
+import {layerOptions} from './audit.js';
 
 function exactlyOne(items,name){
   if(items.length!==1)throw new Error(items.length?'Multiple matches for '+name+'. Specify the location or label.':'No exact match for '+name+'.');
@@ -62,13 +63,19 @@ export function dxfIntent(doc,brief,focus){
     return dxfTargets(doc,target,focus).map(e=>({ref:e.ref,...(/left|right|左|右/i.test(direction)?{dxMm:delta}:{dyMm:delta})}));
   });
 }
+export function repairInstruction(brief){
+  const instruction=brief.trim().replace(/[.。]$/,'');
+  const match=instruction.match(/(?:^|\s+and\s+|[,，；;]\s*|並)(?:(?:please )?(?:check and (?:fix|repair)|fix|repair) (?:all |the )?wiring(?: conflicts)?|(?:請幫我|幫我|請)?(?:檢查並)?(?:修正|修好|修復)(?:(?:整張圖|這張圖)的|所有)?配線(?:衝突)?)$/i);
+  return match?instruction.slice(0,match.index).trim():null;
+}
 export function editDXF(draft,doc,brief,edits,focus,options={}){
   if(typeof brief!=='string'||!brief.trim()||brief.length>3000)throw new Error('Describe the change in 1–3000 characters.');
-  const instruction=brief.trim().replace(/[.。]$/,'');
-  const moveOnly=instruction.replace(/(?:\s+and\s+|[,，；;]\s*|並)(?:check and fix wiring|fix wiring|repair wiring|檢查並修正配線|修正配線)$/i,'');
-  const repair=options.routing==='all'||(!edits&&/^(?:check and fix wiring|fix wiring|repair wiring|檢查並修正配線|修正配線)$/i.test(instruction));
-  const requests=edits??(repair?[]:dxfIntent(doc,moveOnly,focus));
-  if(!Array.isArray(requests)||(!requests.length&&!repair)||requests.length>128)throw new Error('Supply 1–128 edits.');
+  const {repairRef,layerRoles}=options;
+  const moveOnly=repairInstruction(brief);
+  const repair=options.routing==='all'||(!repairRef&&!edits&&moveOnly==='');
+  const {roles}=layerOptions(doc,layerRoles);
+  const requests=edits??(repair||repairRef?[]:dxfIntent(doc,moveOnly??brief,focus));
+  if(!Array.isArray(requests)||(!requests.length&&!repair&&!repairRef)||requests.length>128)throw new Error('Supply 1–128 edits.');
   const patches=[],changes=[],seen=new Set();
   const entities=new Map(doc.entities.map(e=>[e.ref,e]));
   for(const move of requests){
@@ -108,7 +115,7 @@ export function editDXF(draft,doc,brief,edits,focus,options={}){
     }
     changes.push(change);
   }
-  const {wires,unmatched}=followWires(draft,doc,changes,patches);
+  const {wires,unmatched}=followWires(draft,doc,changes,patches,roles);
   const text=patches.length?draft.patchDXF(doc.text,patches):doc.text;
   const updated=readDXF(text,doc.unit??undefined);
   verifyWires(updated,wires);
@@ -127,6 +134,6 @@ export function editDXF(draft,doc,brief,edits,focus,options={}){
     c.to=[p.x,p.y];
     if(c.label!==undefined&&dxfValue(e,1)!==c.label)throw new Error('Text verification failed.');
   }
-  const routed=routeDrawing(draft,doc,updated,wires,changes,options.clearanceMm,repair||(!edits&&moveOnly!==instruction));
+  const routed=routeDrawing(draft,doc,updated,wires,changes,options.clearanceMm,repair||(!repairRef&&!edits&&moveOnly!==null),layerRoles,repairRef);
   return {...routed,changes,changedFields:patches.length,wires,unmatched};
 }

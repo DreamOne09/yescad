@@ -5,7 +5,7 @@ import {completeProject,saveDelivery} from './complete.mjs';
 import {decodeDXF,readDXF,dxfInventory,reviseDXF,inspectRouting} from './engine.mjs';
 
 const usage = [
-  'YesCAD Community 0.8.0',
+  'YesCAD Community 0.9.0',
   '  yescad <file.plan | - | example> [report | plan | svg | dxf | csv]',
   '  yescad move <file.plan | - | example> <ID> <dx_mm> <dy_mm> [change | plan | report | svg | dxf | csv]',
   '  yescad inspect <file.dxf | ->',
@@ -38,8 +38,8 @@ function run(){
     const doc=readDXF(decodeDXF(readFileSync(args[1]==='-'?0:args[1])),args[min]);
     if(inspect)return dxfInventory(doc,0,20000);
     const job=args[0]==='apply-dxf'?JSON.parse(load(args[2])):{brief:args[2]};
-    if(args[0]==='apply-dxf'&&!Array.isArray(job.edits))throw new Error('Expected a brief and edits array.');
-    return saveDelivery(reviseDXF(draft,doc,job.brief,job.edits,undefined,{clearanceMm:job.clearanceMm,routing:job.routing}));
+    if(args[0]==='apply-dxf'&&!Array.isArray(job.edits)&&job.routing!=='all'&&!job.repairRef)throw new Error('Expected a brief and edits array.');
+    return saveDelivery(reviseDXF(draft,doc,job.brief,job.edits,undefined,{clearanceMm:job.clearanceMm,routing:job.routing,layerRoles:job.layerRoles,repairRef:job.repairRef}));
   }
   if(args[0]==='revise'){
     if(args.length!==3)throw new Error(usage);

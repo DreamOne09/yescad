@@ -1,6 +1,6 @@
 # From a customer drawing to a revised DXF
 
-[Open the example](https://dreamone09.github.io/yescad/?example=dxf) · [Download the input](examples/retrofit.dxf) · [Check the PDF](examples/DXF-review.pdf) · [Get the ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.8.0/DXF-revision.zip)
+[Open the example](https://dreamone09.github.io/yescad/?example=dxf) · [Download the input](examples/retrofit.dxf) · [Check the PDF](examples/DXF-review.pdf) · [Get the ZIP](https://github.com/DreamOne09/yescad/releases/download/v0.9.0/DXF-revision.zip)
 
 > The three outlets by the windows are fine except for the one furthest right. Bring it 30 cm to the left. Change the room name Meeting to Studio. Leave everything else alone and send back the drawing and a PDF.
 
@@ -64,7 +64,9 @@ The browser and `revise` CLI use a small set of offline rules. You can also try 
 - Locked or hidden objects, tilted geometry, array inserts, external references, paper-space records and unsupported entities stay in the DXF. Some are excluded from the plot. Formatted labels, nested objects, fonts and plot styles may look different or be omitted. Review plots use simplified XY geometry and do not reproduce layouts or drawing scale.
 - Matched wiring follows automatically. [Conflict checks and detours](ROUTING.md) cover selected layers and geometry in model-space XY. Independent dimensions, schedules and other views stay unchanged. Original content is retained, including external references. Handle files from others according to your normal CAD review process.
 
-## Community v0.8.0 acceptance
+## Community v0.9.0 acceptance
+
+The [wiring check example](CHECKS.md) also runs through the real MCP server. The test compares a selective repair followed by a full repair against a single full repair, and checks the resulting DXF against both offline languages.
 
 The [synthetic R2010 drawing](examples/make-retrofit.py) was made with ezdxf, independently of the YesCAD writer. It has 35 model-space objects, three sockets, a locked grid, an ellipse and a second “Meeting” label in paper space. The [recorded agent interpretation](examples/dxf-requests.json) was replayed over MCP and compared with both offline requests. This exercise checks a specific interpretation and file editing workflow. It does not measure a language model's accuracy.
 
